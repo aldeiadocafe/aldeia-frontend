@@ -198,11 +198,8 @@ const TypeEventComponent = () => {
 
 
             }).catch((error)=> {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
         } else {
 
@@ -214,12 +211,8 @@ const TypeEventComponent = () => {
                 setFormModal(false)
 
             }).catch((error)=> {
-
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
             
         }        
@@ -451,11 +444,8 @@ const TypeEventComponent = () => {
                 if (error.response.data.message) {
                     message.error(error.response.data.message)
                 } else {
-                    if (error.response) {
-                        message.error(error.response.data || 'Erro no servidor');
-                    } else {
-                        message.error('Erro ao finalizar!');
-                    }                
+                    const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                    message.error(errorMsg);
                 }
             });
             

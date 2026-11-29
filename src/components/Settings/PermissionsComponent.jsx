@@ -220,6 +220,7 @@ const PermissionsComponent = () => {
                 const usuarioAux = {
                         _id:                userPrincipal._id,
                         email:              userPrincipal.email.toUpperCase(),
+                        login:              userPrincipal.login.toUpperCase(),
                         nome:               userPrincipal.nome.toUpperCase(),
                         //senha:              userPrincipal.senha,
                         telefone:           userPrincipal.telefone ? userPrincipal.telefone.replace(/\D/g, '') : "",
@@ -246,12 +247,8 @@ const PermissionsComponent = () => {
                     carregarDados()
 
                 }).catch((error)=> {
-
-                    if (error.response) {
-                        message.error(error.response.data || 'Erro no servidor');
-                    } else {
-                        message.error('Erro ao criar!');
-                    }
+                    const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                    message.error(errorMsg);
                 });
 
             } catch (error) {

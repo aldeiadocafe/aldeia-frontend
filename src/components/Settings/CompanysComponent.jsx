@@ -250,11 +250,8 @@ const CompanysComponent = () => {
 
 
             }).catch((error)=> {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
         } else {
 
@@ -266,12 +263,8 @@ const CompanysComponent = () => {
                 setFormModal(false)
 
             }).catch((error)=> {
-
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
             
         }        
@@ -474,11 +467,8 @@ const CompanysComponent = () => {
                 setDeleteModal(false); // Fecha o Modal principal
 
             }).catch((error)=> {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
         }
     };

@@ -151,7 +151,7 @@ const UnitComponent = () => {
         },
     ]
 
-    const gravarDados = (values) => {
+    const gravarDados = async (values) => {
 
         const unit = {
             _id:                values._id,
@@ -162,20 +162,20 @@ const UnitComponent = () => {
 //            descricao:form.getFieldValue('descricao') // Conteudo da tela
         };
 
-        setConfirmLoading(true);    
+        setConfirmLoading(true);   
+
         if (!isEditing) {
-            createUnit(unit).then((response) => {
+
+            await createUnit(unit).then((response) => {
                 message.success('Registro criado com sucesso!')
                 form.resetFields(); //Limpa os campos ao fechar
                 carregarDados();
 
             }).catch((error)=> {
 
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
+
             });
 
         } else {
@@ -348,6 +348,7 @@ const UnitComponent = () => {
                 setDeleteModal(false); // Fecha o Modal principal
 
             }).catch((error)=> {
+                
                 if (error.response) {
                     message.error(error.response.data.message || error.response.data || 'Erro no servidor');
                 } else {

@@ -207,11 +207,8 @@ const PlacesInventoryComponent = () => {
                 carregarDados();
 
             }).catch((error)=> {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
         } else {
 
@@ -223,12 +220,8 @@ const PlacesInventoryComponent = () => {
                 setFormModal(false)
 
             }).catch((error)=> {
-
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
             
         }        
@@ -372,11 +365,8 @@ const PlacesInventoryComponent = () => {
             if (error.response.data.message) {                
                 message.error(error.response.data.message)
             } else {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao finalizar!');
-                }                
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             }
         }).finally (() => {
             setLoading(false)   
@@ -412,11 +402,8 @@ const PlacesInventoryComponent = () => {
                 message.success('Registro eliminado com sucesso!')
 
             }).catch((error)=> {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
         }
     };

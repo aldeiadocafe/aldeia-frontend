@@ -290,11 +290,8 @@ const ItemConfComponent = () => {
             if (error.response.data.message) {
                 message.error(error.response.data.message)
             } else {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao finalizar!');
-                }                
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             }
         }) 
 
@@ -323,11 +320,8 @@ const ItemConfComponent = () => {
                 if (error.response.data.message) {
                     message.error(error.response.data.message)
                 } else {
-                    if (error.response) {
-                        message.error(error.response.data || 'Erro no servidor');
-                    } else {
-                        message.error('Erro ao eliminar!');
-                    }                
+                    const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                    message.error(errorMsg);
                 }
             });
 

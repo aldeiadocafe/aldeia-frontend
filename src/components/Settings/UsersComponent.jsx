@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { AppstoreAddOutlined, CheckOutlined, CheckSquareOutlined, DeleteOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined, EyeTwoTone, FileSearchOutlined, SearchOutlined } from '@ant-design/icons';
-import { Table, Input, Button, Space, Modal, Form, message, Tooltip, Popconfirm, Spin, Select, Row, Col, InputNumber, Checkbox} from 'antd'
+import { AppstoreAddOutlined, CheckOutlined, CheckSquareOutlined, DeleteOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined, EyeTwoTone, FileSearchOutlined, IdcardOutlined, LockOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
+import { Table, Input, Button, Space, Modal, Form, message, Tooltip, Popconfirm, Spin, Select, Row, Col, InputNumber, Checkbox, Tabs, TimePicker} from 'antd'
 import { PatternFormat } from 'react-number-format'; // Recomendado: PatternFormat para máscaras fixas
 import { cpf, cnpj } from 'cpf-cnpj-validator';
 
@@ -23,10 +23,13 @@ const UsersComponent = () => {
     const [empresas, setEmpresas] = useState([])
     const [loading,  setLoading]  = useState(false)
 
+    const [usuarioDelete,   setUsuarioDelete] = useState([])
+
+    const [activeTab,       setActiveTab]       = useState('sistema');
     const [valeRefeicao,    setValeRefeicao]    = useState(0)
     const [valeTransporte,  setValeTransporte]  = useState(0)
 
-    const [modalVisible, setModalVisible] = useState(false)
+    const [modalManutencao, setModalVisible] = useState(false)
     const [deleteModal,  setDeleteModal]  = useState(false)
     const [editingUser,  setEditingUser]  = useState(null)
 
@@ -59,8 +62,300 @@ const UsersComponent = () => {
             return isNaN(parsed) ? '' : parsed;
     };
 
+      // Observa o valor do campo de horário de trabalho em tempo real
+    const horarioTrabalho = Form.useWatch('horarioTrabalho', form);
+      
     // Exemplo: Limitar para 4 linhas (4 * 32px = 128px)
     const limitHeight = 4 * 32; 
+
+    // Definição das Abas
+    const abas = [
+        {
+            key: 'sistema',
+            label: (
+                <span>
+                    <UserOutlined /> Sistema
+                </span>
+            ),
+            forceRender: true, // Mantém os campos montados no DOM mesmo quando a aba está oculta
+            children: (                
+                <Row gutter={16}>
+                    <Item
+                        name={"_id"}
+                        style={{ display: 'none'}}
+                    >
+                        <Input />
+                    </Item>
+                    <Col xs={24} md={12}>
+                        <Item
+                            name="nome"
+                            label="Nome Completo"
+                            rules={[{ required: true, message: 'Informe o nome completo' }]}
+                        >
+                            <Input 
+                                placeholder="Ex: João da Silva" 
+                                style={{ textTransform: 'uppercase' }}
+                                />
+                        </Item>
+                    </Col>
+
+                    <Col xs={24} md={12}>
+                        <Item
+                            name="email"
+                            label="E-mail"
+                            rules={[
+                                { required: true, message: 'Informe o e-mail' },
+                                { type: 'email', message: 'E-mail inválido' },
+                            ]}
+                        >
+                            <Input 
+                                style={{ textTransform: 'uppercase' }}
+                                placeholder="joao.silva@empresa.com.br" />
+                        </Item>
+                    </Col>
+
+                    <Col xs={24} md={8}>
+                        <Item
+                            name="login"
+                            label="Usuário (Login)"
+                            rules={[{ required: true, message: 'Informe o login' }]}
+                        >
+                        <Input 
+                            style={{ textTransform: 'uppercase' }}
+                            placeholder="joao.silva" 
+                            />
+                        </Item>
+                    </Col>
+
+                    <Col xs={24} md={8}>
+                        <Item
+                            name="senha"
+                            label="Senha"
+                            rules={[{ required: true, message: 'Informe a senha' }, { min: 3, message: 'Mínimo 3 caracteres' }]}
+                        >
+                        <Input.Password 
+                            prefix={<LockOutlined />} 
+                            allowClear                    
+                            placeholder="******" />
+                        </Item>
+                    </Col>
+
+                    <Col xs={24} md={8}>
+                        <Item
+                            name={"situacao"}
+                            label="Situação"
+                            rules={[{required: true, message: 'Selecionar Situação'}]}
+                            >
+                            <Select
+                                placeholder="Selecionar uma situação"
+                                allowClear  //Permite limpar seleção
+                            >
+                                <Option value="ATIVO">ATIVO</Option>
+                                <Option value="OBSOLETO">OBSOLETO</Option>
+                            </Select>
+                        </Item>
+                    </Col>
+
+                    <Col xs={24} md={8}>
+                        <Item
+                            name="empresas"
+                            label={"Empresas"}
+                            rules={[{required: true, 
+                                    message: 'Informar Empresa'}]}
+                            >
+                            <Select
+                                placeholder="Selecionar Empresa"
+                                optionLabelProp='label'
+                                mode="multiple"
+                                allowClear  //Permite limpar seleção
+
+                                //Mapeia o array de empresas
+                                options={
+                                    empresas.map( emp => ({
+                                        value: emp._id,
+                                        label: emp.nome
+                                    }))
+                                }
+                            >
+                            </Select>
+                        </Item>
+                    </Col>
+
+                </Row>
+            ),
+        },
+        {
+            key: 'rh',
+            label: (
+                <span>
+                <IdcardOutlined /> Dados de RH
+                </span>
+            ),
+            forceRender: true, // Essencial para validar e enviar dados desta aba
+            children: (     
+                <div>
+                    <Row gutter={16}>
+                        <Col xs={24} md={8}>
+                            <Item
+                                name="horarioTrabalho"
+                                label="Jornada de Trabalho"
+                                // Dispara a revalidação do intervalo se o horário de trabalho mudar
+                                rules={[
+                                    {
+                                    validator: async (_, value) => {
+                                        if (value && value[0].isSame(value[1], 'minute')) {
+                                            return Promise.reject(
+                                                new Error('O fim do expediente deve ser diferente do início.')
+                                            );
+                                        }
+                                        return Promise.resolve();
+                                    },
+                                    },
+                                ]}
+                            >
+                            <TimePicker.RangePicker
+                                format="HH:mm"
+                                placeholder={['Início', 'Fim']}
+                                style={{ width: '100%' }}
+                                minuteStep={10} // Opcional: pula de 5 em 5 minutos
+                                onChange={(val) => {
+
+                                    if (!val) {
+                                        form.setFieldsValue({horarioIntervalo: null})
+                                    } else {
+                                        // Força a validação do campo de intervalo sempre que o trabalho for alterado
+                                        if (form.getFieldValue('horarioIntervalo')) {
+                                            form.validateFields(['horarioIntervalo']);
+                                        }
+                                    }
+                                }}
+                            />                                          
+                            </Item>
+                        </Col>
+                        <Col xs={24} md={12}>
+                            <Item
+                                name="horarioIntervalo"
+                                label="Horário de Intervalo (Início - Fim)"
+                                dependencies={['horarioTrabalho']}
+                                // Mostra o asterisco visual de obrigatório dinamicamente
+                                required={Boolean(horarioTrabalho && horarioTrabalho.length === 2)}
+                                rules={[
+                                    ({ getFieldValue }) => ({
+                                    validator(_, intervalo) {
+                                        const trabalho = getFieldValue('horarioTrabalho');
+
+                                        // Se não informou intervalo, passa na validação
+                                        if (!trabalho || trabalho.length < 2) {
+                                            return Promise.resolve();
+                                        }
+
+                                        // Se Horário de trabalho FOI informado, o intervalo é obrigatório
+                                        if (!intervalo || intervalo.length < 2) {
+                                            return Promise.reject(
+                                                new Error('Informe o horário de intervalo para este turno.')
+                                            );
+                                        }
+
+                                        const [inicioInt, fimInt] = intervalo;
+
+                                        if (inicioInt.isAfter(fimInt) || inicioInt.isSame(fimInt, 'minute')) {
+                                            return Promise.reject(
+                                                new Error('O fim do intervalo deve ser maior que o início.')
+                                            );
+                                        }
+
+                                        // Caso o usuário tenha informado o horário de trabalho, valida os limites
+                                        if (trabalho && trabalho.length === 2) {
+                                            const [inicioTrab, fimTrab] = trabalho;
+
+                                            // Normaliza apenas horas e minutos para evitar bugs com datas diferentes no Dayjs
+                                            const getMinutos = (t) => t.hour() * 60 + t.minute();
+
+                                            const minInicioTrab = getMinutos(inicioTrab);
+                                            const minFimTrab = getMinutos(fimTrab);
+                                            const minInicioInt = getMinutos(inicioInt);
+                                            const minFimInt = getMinutos(fimInt);
+
+                                            if (minInicioInt < minInicioTrab || minFimInt > minFimTrab) {
+                                                return Promise.reject(
+                                                new Error(
+                                                    `O intervalo deve estar entre ${inicioTrab.format('HH:mm')} e ${fimTrab.format('HH:mm')}.`
+                                                )
+                                                );
+                                            }
+                                        }
+
+                                        return Promise.resolve();
+                                    },
+                                    }),
+                                ]}
+
+                            >
+                            <TimePicker.RangePicker
+                                format="HH:mm"
+                                placeholder={['Início', 'Fim']}
+                                style={{ width: '100%' }}
+                                minuteStep={10} // Opcional: pula de 5 em 5 minutos
+                                disabled={!horarioTrabalho}
+                            />                                          
+                            </Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        <Col xs={24} md={8}>
+                            <Item
+                                name="valeRefeicao"
+                                label="Vale Refeição"
+                            >
+                                <InputNumber
+                                    prefix="R$"
+                                    style={{ width: '100%' }}
+                                    step={0.01}                                    
+                                    value={valeRefeicao}
+                                    formatter={brazilianFormatter}
+                                    parser={brazilianParser}
+                                    onChange={(val) => setValeRefeicao(val)}
+                                />
+                            </Item>
+                        </Col>
+
+                        <Col xs={24} md={8}>
+                            <Item
+                                name="valeTransporte"
+                                label="Vale Transporte"
+                            >
+                                <InputNumber
+                                    prefix="R$"
+                                    style={{ width: '100%' }}
+                                    step={0.01}                                    
+                                    value={valeTransporte}
+                                    formatter={brazilianFormatter}
+                                    parser={brazilianParser}
+                                    onChange={(val) => setValeTransporte(val)}
+                                />
+                            </Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        <Col xs={24} md={8}>
+                            <Item
+                                name="visualizarEscalas"                                    
+                                valuePropName='checked'
+                                label="Escalas"
+                            >
+                                <Checkbox
+                                >
+                                    Visualizar Escalas
+                                </Checkbox>
+                            </Item>
+                        </Col>
+                    </Row>
+                </div>           
+            ),
+        },
+    ];
+
+
 
     const handleSearch = (selectedKeys, confirm, dataIndex) => {
         confirm();
@@ -117,7 +412,7 @@ const UsersComponent = () => {
         {
             title: 'Ação',
             key: 'action',
-            width: 130,
+            width: 50,
             align: 'center',
             render: (text, record) => (
                 <Space size="small">
@@ -128,7 +423,7 @@ const UsersComponent = () => {
                             shape='circle'
                             className={'rotate-icon'}
                             icon={<EditOutlined rotate={0} />}
-                            onClick={() => handleOpenModal(record)}
+                            onClick={() => btnEditar(record)}
                         />
                     </Tooltip>
                     <Tooltip title="Eliminar">                        
@@ -146,9 +441,20 @@ const UsersComponent = () => {
             ),
         },        
         {
+            title:      "Login",
+            dataIndex:  "login",
+            key:        "login",
+            width: 15,
+            sorter: (a, b) => a.login.localeCompare(b.login),
+            showSorterTooltip: { target: 'sorter-icon' }, 
+            ...getColumnSearchProps('login'),
+            ellipsis: true,
+        },
+        {
             title:      "Nome",
             dataIndex:  "nome",
             key:        "nome",
+            width: 30,
             sorter: (a, b) => a.nome.localeCompare(b.nome),
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('nome'),
@@ -158,6 +464,7 @@ const UsersComponent = () => {
             title:      "E-mail",
             dataIndex:  "email",
             key:        "email",
+            width: 20,
             sorter: (a, b) => a.email.localeCompare(b.email),
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('email'),
@@ -167,6 +474,7 @@ const UsersComponent = () => {
             title:      "Telefone",
             dataIndex:  "telefone",
             key:        "telefone",
+            width: 10,
             sorter: (a, b) => a.telefone.localeCompare(b.telefone),
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('telefone'),
@@ -176,59 +484,92 @@ const UsersComponent = () => {
             title:      "Situação",
             dataIndex:  "situacao",
             key:        "situacao",
+            width: 10,
             sorter: (a, b) => a.situacao.localeCompare(b.situacao),
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('situacao'),
             ellipsis: true,
         },
         {
+            title:      "Trabalho",
+            dataIndex:  "horarioTrabalho",
+            key:        "horarioTrabalho",
+            width: 10,
+            sorter: (a, b) => a.horarioTrabalho.localeCompare(b.horarioTrabalho),
+            showSorterTooltip: { target: 'sorter-icon' }, 
+            ...getColumnSearchProps('horarioTrabalho'),
+            ellipsis: true,
+        },
+        {
+            title:      "Intervalo",
+            dataIndex:  "horarioIntervalo",
+            key:        "horarioIntervalo",
+            width: 10,
+            sorter: (a, b) => a.horarioIntervalo.localeCompare(b.horarioIntervalo),
+            showSorterTooltip: { target: 'sorter-icon' }, 
+            ...getColumnSearchProps('horarioIntervalo'),
+            ellipsis: true,
+        },
+        {
             dataIndex:  "valeTransporte",
             title:      "Vale Transporte",
             align: 'right',
+            width: 3,
             render: (value) => formatter.format(value)
         },
         {
             dataIndex:  "valeRefeicao",
             title:      "Vale Refeição",
             align: 'right',
+            width: 3,
             render: (value) => formatter.format(value)
         },
         
     ]
 
-    const btnEliminar = (value) => {
+    const btnEliminar = (record) => {
 
-        setEditingUser(false)
-        setDeleteModal(true);
+        setUsuarioDelete([])
 
-        if(value) {
+        if(record) {
 
+            setDeleteModal(true);
+            setUsuarioDelete(record)
+            
+/*
             form.setFieldsValue({
-                _id:                value._id,
-                email:              value.email.toUpperCase(),
-                nome:               value.nome.toUpperCase(),
-                senha:              value.senha,
-                telefone:           value.telefone,
-                situacao:           value.situacao,
-                valeTransporte:     value.valeTransporte,
-                valeRefeicao:       value.valeRefeicao,
-                visualizarEscalas:  value.visualizarEscalas,
-                empresas:           value.empresas
-                                    ? value.empresas.map(empresa => empresa._id)
+                _id:                record._id,
+                email:              record.email.toUpperCase(),
+                nome:               record.nome.toUpperCase(),
+                login:              record.login.toUpperCase(),
+                senha:              record.senha,
+                telefone:           record.telefone,
+                situacao:           record.situacao,
+                valeTransporte:     record.valeTransporte,
+                valeRefeicao:       record.valeRefeicao,
+                visualizarEscalas:  record.visualizarEscalas,
+                empresas:           record.empresas
+                                    ? record.empresas.map(empresa => empresa._id)
                                     : null
             })
+*/                                    
         }
     }
 
-    const handleOpenModal = (record = null) => {
+    const btnEditar = (record = null) => {
 
         setEditingUser(record)
         if (record) {
+
+            setActiveTab('sistema')
+            form.resetFields()
+
             //Preenche o formulário com os dados
             form.setFieldsValue({
                 _id:                record._id,
                 email:              record.email.toUpperCase(),
                 nome:               record.nome.toUpperCase(),
+                login:              record.login.toUpperCase(),
                 senha:              record.senha,
                 telefone:           record.telefone,
                 situacao:           record.situacao,
@@ -240,6 +581,16 @@ const UsersComponent = () => {
                                     : null
             })
 
+            if (record.horarioTrabalho && record.horarioTrabalho.length > 0) {
+                form.setFieldsValue({horarioTrabalho: [dayjs(record.horarioTrabalho[0], "HH:mm"),
+                                                     dayjs(record.horarioTrabalho[1], "HH:mm")]})
+            }
+
+            if (record.horarioIntervalo && record.horarioIntervalo.length > 0) {
+                form.setFieldsValue({horarioIntervalo: [dayjs(record.horarioIntervalo[0], "HH:mm"),
+                                                     dayjs(record.horarioIntervalo[1], "HH:mm")]})
+            }
+
         } else {
             //Limpa o formulario
             form.resetFields()
@@ -250,6 +601,9 @@ const UsersComponent = () => {
 
     //Salvar
     const handleSave = async (values) => {
+
+        const [iniTrabalho,  fimTrabalho]  = values.horarioTrabalho  || []
+        const [iniIntervalo, fimIntervalo] = values.horarioIntervalo || []
 
         const usuarioAnt = usuarios.find(item => item._id === values._id)
         let senhaAux
@@ -268,7 +622,14 @@ const UsersComponent = () => {
                 _id:                values._id,
                 email:              values.email.toUpperCase(),
                 nome:               values.nome.toUpperCase(),
+                login:              values.login.toUpperCase(),
                 telefone:           values.telefone ? values.telefone.replace(/\D/g, '') : "",
+                horarioTrabalho:    iniTrabalho != undefined  ? 
+                                        [iniTrabalho.format('HH:mm'),
+                                         fimTrabalho.format('HH:mm')] : [],
+                horarioIntervalo:   iniIntervalo != undefined  ? 
+                                        [iniIntervalo.format('HH:mm'),
+                                         fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
                 visualizarEscalas:  values.visualizarEscalas,
@@ -284,8 +645,15 @@ const UsersComponent = () => {
                 _id:                values._id,
                 email:              values.email.toUpperCase(),
                 nome:               values.nome.toUpperCase(),
+                login:              values.login.toUpperCase(),
                 senha:              values.senha,
                 telefone:           values.telefone ? values.telefone.replace(/\D/g, '') : "",
+                horarioTrabalho:    iniTrabalho != undefined  ? 
+                                        [iniTrabalho.format('HH:mm'),
+                                         fimTrabalho.format('HH:mm')] : [],
+                horarioIntervalo:   iniIntervalo != undefined  ? 
+                                        [iniIntervalo.format('HH:mm'),
+                                         fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
                 visualizarEscalas:  values.visualizarEscalas,
@@ -313,14 +681,19 @@ const UsersComponent = () => {
             carregarDados()
 
         } catch (error) {
-            message.error('Erro ao salvar usuário')
+
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+            message.error(errorMsg);
+
+            //message.error('Erro ao salvar usuário')
             console.error(error)
         }
+            
     }
 
-    const handleDelete = async () => {
+    const confirmarEliminar = async () => {
 
-        const userID = form.getFieldValue('_id')
+        const userID = usuarioDelete._id
         if (userID) {
 
             try {
@@ -339,6 +712,7 @@ const UsersComponent = () => {
     const carregarDados = async () => {
 
         setLoading(true)
+        setActiveTab('sistema')
         try {
 
             const [resUsuarios, resEmpresas] = await Promise.all([
@@ -350,7 +724,7 @@ const UsersComponent = () => {
             setEmpresas(resEmpresas.data)
 
         } catch (error) {
-//            message.error('Erro ao carregar dados do servidor.');
+            message.error('Erro ao carregar dados do servidor.');
             console.error(error);
         } finally {
 
@@ -360,9 +734,33 @@ const UsersComponent = () => {
         }
     }
 
+    const handleModalManutencao = () => {
+        form.submit()
+    }
+
     useEffect(() => {
         carregarDados()
     },[]);
+
+    useEffect(() => {
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Enter' && modalManutencao) {
+                event.preventDefault()
+                handleModalManutencao()
+
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+
+        //Limpar o evento quando o componente desmonta ou modal fecha
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown)
+        }
+
+    }, [modalManutencao])
+
 
   return (
     <div>
@@ -384,7 +782,7 @@ const UsersComponent = () => {
                 <Button 
                     type='primary'
                     icon={<AppstoreAddOutlined />}
-                    onClick={() => handleOpenModal()}
+                    onClick={() => btnEditar()}
                     >
                         Cadastrar
                 </Button>
@@ -397,7 +795,10 @@ const UsersComponent = () => {
                 dataSource={usuarios}      
                 showSorterTooltip={true}
                 size={'small'}
-                scroll={{ y: 'calc(80vh - 90px)' }}                
+                tableLayout='auto'
+                sticky                  //Fixa o Header
+                scroll={{ y: 'calc(80vh - 90px)',
+                          x: 'max-content'}}                
                 rowKey={(record) => record._id}
                 pagination={false}
                 loading={false}
@@ -405,12 +806,12 @@ const UsersComponent = () => {
 
             {/* Modal de Form */}
             <Modal
-                title={ "Manutenção Cadastro Usuário"}
+                title={ "Manutenção Usuário"}
                 width={"100vw"}
                 style={{ top: 20, padding: 0, margin: 15 }}
-                open={modalVisible}
+                open={modalManutencao}
                 onCancel={() => setModalVisible(false)}        
-                onOk={() => form.submit()} // Dispara o onFinish do Form
+                onOk={handleModalManutencao} // Dispara o onFinish do Form
             >        
                 <Form
                     form={form}
@@ -421,354 +822,27 @@ const UsersComponent = () => {
                         visualizarEscalas: false
                     }}
                     >
-                    <Item
-                        name={"_id"}
-                        style={{ display: 'none'}}
-                    >
-                        <Input />
-                    </Item>
-
-                    <Row gutter={[16, 16]}>
-                        <Col span={12}>
-                            <Item
-                                name={"nome"}
-                                label="Nome"
-                                rules={[{required: true, message: 'Informar Nome'}]}
-                                >
-                                <Input 
-                                    style={{ textTransform: 'uppercase' }}
-//                                    disabled={!editingUser || idUser}
-                                    />
-                            </Item>
-                        </Col>
-                        <Col span={12}>
-                            <Item
-                                name={"email"}
-                                label="E-mail"
-                                rules={[
-                                    {required: true, message: 'Informar E-mail'},
-                                    {type: 'email',  message: 'O e-mail inserido não é válido!'}
-                                ]}
-                                >
-                                <Input 
-                                    style={{ textTransform: 'uppercase' }}
-                                    placeholder="seu.email@exemplo.com"
-                                    />
-                            </Item>
-                        </Col>
-                    </Row>
-                    <Row gutter={[16, 16]}>
-                        <Col span={12}>
-                            <Item
-                                name={"senha"}
-                                label="Senha"
-                                rules={[{required: true, message: 'Informar Senha'}]}
-                                >
-                                <Input.Password
-                                    allowClear
-                                    placeholder="Informar Senha"
-                                    iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                                />            
-                            </Item>
-                        </Col>
-                        <Col span={6}>
-                            <Item
-                                name={"telefone"}
-                                label="Telefone"
-                                >
-                                {/* Componente de Máscara integrado ao Input do Antd */}
-                                <PatternFormat
-                                    customInput={Input} // Usa o estilo do Ant Design
-                                    format="(##) #####-####"   // A- Letra, # Numero
-                                    mask="_"
-                                    placeholder="(00) 00000-0000"
-                                />            
-                            </Item>
-                        </Col>
-                        <Col span={6}>
-                            <Item
-                                name={"situacao"}
-                                label="Situação"
-                                rules={[{required: true, message: 'Selecionar Situação'}]}
-                                >
-                                <Select
-                                    placeholder="Selecionar uma situação"
-                                    allowClear  //Permite limpar seleção
-                                >
-                                    <Option value="ATIVO">ATIVO</Option>
-                                    <Option value="OBSOLETO">OBSOLETO</Option>
-                                </Select>
-                            </Item>
-                        </Col>
-                    </Row>
-                    <Row gutter={[16, 16]}>
-                        <Col>
-                            <Item
-                                name="valeRefeicao"
-                                label="Vale Refeição"
-                            >
-                                <InputNumber
-                                    prefix="R$"
-                                    style={{ width: '100%' }}
-                                    step={0.01}                                    
-                                    value={valeRefeicao}
-                                    formatter={brazilianFormatter}
-                                    parser={brazilianParser}
-                                    onChange={(val) => setValeRefeicao(val)}
-                                />
-                            </Item>
-                        </Col>
-                        <Col>
-                            <Item
-                                name="valeTransporte"
-                                label="Vale Transporte"
-                            >
-                                <InputNumber
-                                    prefix="R$"
-                                    style={{ width: '100%' }}
-                                    step={0.01}                                    
-                                    value={valeTransporte}
-                                    formatter={brazilianFormatter}
-                                    parser={brazilianParser}
-                                    onChange={(val) => setValeTransporte(val)}
-                                />
-                            </Item>
-                        </Col>
-                        <Col>
-                            <Item
-                                name="visualizarEscalas"                                    
-                                valuePropName='checked'
-                                label="Escalas"
-                            >
-                                <Checkbox
-                                >
-                                    Visualizar Escalas
-                                </Checkbox>
-                            </Item>
-                        </Col>
-                                
-                    </Row>
-                    <Row gutter={[16, 16]}>
-                        <Col span={18}>
-                            <Item
-                                name="empresas"
-                                label={"Empresas"}
-                                rules={[{required: true, 
-                                        message: 'Informar Empresa'}]}
-                                >
-                                <Select
-                                    placeholder="Selecionar Empresa"
-                                    optionLabelProp='label'
-                                    mode="multiple"
-                                    allowClear  //Permite limpar seleção
-
-                                    //Mapeia o array de empresas
-                                    options={
-                                        empresas.map( emp => ({
-                                            value: emp._id,
-                                            label: emp.nome
-                                        }))
-                                    }
-                                >
-                                </Select>
-                            </Item>
-                        </Col>
-                    </Row>
+                    <Tabs 
+                        activeKey={activeTab}
+                        onChange={setActiveTab}
+                        items={abas}
+                        />
                 </Form>
 
             </Modal>
 
+            {/* Modal de Excluir */}
             <Modal
                 title={ "Eliminar Usuário"}
-                width={"100vw"}
-                style={{ top: 20, padding: 0, margin: 15 }}
                 open={deleteModal}
-                onCancel={() => setDeleteModal(false)}        
-
-                footer = {[
-                    <Button key="cancela" onClick={() => setDeleteModal(false)}>
-                        Cancelar
-                    </Button>,
-                    <Popconfirm
-                        key="submit"
-                        title="Confirma a exclusão do registro?"
-                        description="Ao confirmar o registro será elimando permanentemente."
-                        onConfirm={handleDelete}  
-                        okText="Sim"
-                        cancelText="Não"            
-                        placement='topLeft'
-                        >
-                        <Button type="primary" >
-                            OK
-                        </Button>
-                    </Popconfirm>,
-                ]}
-
+                onOk={confirmarEliminar}
+                onCancel={() => setDeleteModal(false)} 
+                okText="Eliminar"
+                cancelText="Cancelar"
+                okButtonProps={{ danger: true }} // Deixa o botão de confirmação vermelho
             >
-                
-                <Form
-                    form={form}
-                    layout='vertical'
-                    >
-                    <Item
-                        name={"_id"}
-                        style={{ display: 'none'}}
-                    >
-                        <Input />
-                    </Item>
-
-                    <Row gutter={[16, 16]}>
-                        <Col span={12}>
-                            <Item
-                                name={"email"}
-                                label="E-mail"
-                                rules={[
-                                    {required: true, message: 'Informar E-mail'},
-                                    {type: 'email',  message: 'O e-mail inserido não é válido!'}
-                                ]}
-                                >
-                                <Input 
-                                    disabled
-                                    style={{ textTransform: 'uppercase' }}
-                                    placeholder="seu.email@exemplo.com"
-                                    />
-                            </Item>
-                        </Col>
-                        <Col span={12}>
-                            <Item
-                                name={"nome"}
-                                label="Nome"
-                                rules={[{required: true, message: 'Informar Nome'}]}
-                                >
-                                <Input 
-                                    style={{ textTransform: 'uppercase' }}
-                                    disabled
-                                    />
-                            </Item>
-                        </Col>
-                    </Row>
-                    <Row gutter={[16, 16]}>
-                        <Col span={12}>
-                            <Item
-                                name={"senha"}
-                                label="Senha"
-                                rules={[{required: true, message: 'Informar Senha'}]}
-                                >
-                                <Input.Password
-                                    disabled
-                                    placeholder="Informar Senha"
-                                    iconRender={(visible) => (visible ? <EyeTwoTone /> : <EyeInvisibleOutlined />)}
-                                />            
-                            </Item>
-                        </Col>
-                        <Col span={6}>
-                            <Item
-                                name={"telefone"}
-                                label="Telefone"
-                                >
-                                {/* Componente de Máscara integrado ao Input do Antd */}
-                                <PatternFormat
-                                    disabled
-                                    customInput={Input} // Usa o estilo do Ant Design
-                                    format="(##) #####-####"   // A- Letra, # Numero
-                                    mask="_"
-                                    placeholder="(00) 00000-0000"
-                                />            
-                            </Item>
-                        </Col>
-                        <Col span={6}>
-                            <Item
-                                name={"situacao"}
-                                label="Situação"
-                                rules={[{required: true, message: 'Selecionar Situação'}]}
-                                >
-                                <Select
-                                    disabled
-                                    placeholder="Selecionar uma situação"
-                                    allowClear  //Permite limpar seleção
-                                >
-                                    <Option value="ATIVO">ATIVO</Option>
-                                    <Option value="OBSOLETO">OBSOLETO</Option>
-                                </Select>
-                            </Item>
-                        </Col>
-                    </Row>
-                    <Row gutter={[16, 16]}>
-                        <Col>
-                            <Item
-                                name="valeRefeicao"
-                                label="Vale Refeição"
-                            >
-                                <InputNumber
-                                    prefix="R$"
-                                    style={{ width: '100%' }}
-                                    step={0.01}                                    
-                                    disabled
-                                    value={valeRefeicao}
-                                    formatter={brazilianFormatter}
-                                    parser={brazilianParser}
-                                    onChange={(val) => setValeRefeicao(val)}
-                                />
-                            </Item>
-                        </Col>
-                        <Col>
-                            <Item
-                                name="valeTransporte"
-                                label="Vale Transporte"
-                            >
-                                <InputNumber
-                                    prefix="R$"
-                                    style={{ width: '100%' }}
-                                    step={0.01}                                    
-                                    disabled
-                                    value={valeTransporte}
-                                    formatter={brazilianFormatter}
-                                    parser={brazilianParser}
-                                    onChange={(val) => setValeTransporte(val)}
-                                />
-                            </Item>
-                        </Col>
-                        <Col>
-                            <Item
-                                name="visualizarEscalas"                                    
-                                valuePropName='checked'
-                                label="Escalas"
-                            >
-                                <Checkbox
-                                    disabled
-                                >
-                                    Visualizar Escalas
-                                </Checkbox>
-                            </Item>
-                        </Col>                                
-                    </Row>
-                    <Row gutter={[16, 16]}>
-                        <Col span={18}>
-                            <Item
-                                name="empresas"
-                                label={"Empresa"}
-                                rules={[{required: true, 
-                                        message: 'Informar Empresa'}]}
-                                >
-                                <Select
-                                    placeholder="Selecionar Empresa"
-                                    optionLabelProp='label'
-                                    mode="multiple"
-                                    allowClear  //Permite limpar seleção
-                                    disabled
-                                    //Mapeia o array de empresas
-                                    options={
-                                        empresas.map( emp => ({
-                                            value: emp._id,
-                                            label: emp.nome
-                                        }))
-                                    }
-                                >
-                                </Select>
-                            </Item>
-                        </Col>
-                    </Row>
-                </Form>
+                <p>Tem certeza que deseja eliminar o usuário <strong>{usuarioDelete.login} - {usuarioDelete.nome}</strong>?</p>
+                <p>Esta ação não poderá ser desfeita.</p>
             </Modal>
 
         </Spin>

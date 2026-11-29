@@ -20,7 +20,8 @@ const LoginComponent = () => {
 
     try {
       const loginAux = {
-        nome:   values.nome.toString().toUpperCase(),
+        login:   values.login.toString().toUpperCase(),
+//        nome:   values.nome.toString().toUpperCase(),
         senha:  values.senha
       }
       const res = await getLogin(loginAux)
@@ -48,16 +49,17 @@ const LoginComponent = () => {
         <Form
           name="normal_login"
           initialValues={{ remember: true,
-                           nome: localStorage.getItem('auth-user') || ''
+                           login: localStorage.getItem('auth-user') || ''
+//                           nome: localStorage.getItem('auth-user') || ''
           }}
           onFinish={onFinish}
           layout="vertical"
         >
           <Form.Item
-            name="nome"
-            rules={[{ required: true, message: 'Por favor, insira seu nome!' }]}
+            name="login"
+            rules={[{ required: true, message: 'Por favor, insira seu login!' }]}
           >
-            <Input prefix={<UserOutlined />} placeholder="Nome" size="large" />
+            <Input prefix={<UserOutlined />} placeholder="Login" size="large" />
 
           </Form.Item>
           

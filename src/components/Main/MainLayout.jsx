@@ -172,7 +172,8 @@ const MainLayout = () => {
                                 <Avatar shape="square" 
                                     size="small" 
                                     icon={<UserOutlined />} />            
-                                {!collapsed && user ? user.nome : ''}
+{/*                                {!collapsed && user ? user.nome : ''} */}
+                                {!collapsed && user ? user.login : ''}
                             </Space>
                         </Dropdown>
                     </div>

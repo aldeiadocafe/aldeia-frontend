@@ -236,7 +236,7 @@ const ItemComponent = () => {
             }).catch((error)=> {
 
                 if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
+                    message.error(error.response.data.message || error.response.data || 'Erro no servidor');
                 } else {
                     message.error('Erro ao criar!');
                 }
@@ -251,12 +251,8 @@ const ItemComponent = () => {
                 setFormModal(false)
 
             }).catch((error)=> {
-
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao atualizar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
             
         }        

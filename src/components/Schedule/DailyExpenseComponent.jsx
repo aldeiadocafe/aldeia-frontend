@@ -200,6 +200,7 @@ const DailyExpenseComponent = () => {
                     const formatarFilterColab = usuariosAtivo.map((user) => ({
                         value: user.nome,
                         text: user.nome,
+                        login: user.login,
                     }))
                     setFilterColab(formatarFilterColab)
 

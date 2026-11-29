@@ -29,7 +29,8 @@ const PasswordsComponent = () => {
         form.setFieldsValue({
           _id:    response.data.user._id,
           email:  response.data.user.email.toUpperCase(),
-          nome:   response.data.user.nome.toUpperCase()
+          login:  response.data.user.login.toUpperCase()
+//          nome:   response.data.user.nome.toUpperCase()
         })
 
       }).catch((err)=> {
@@ -45,7 +46,8 @@ const PasswordsComponent = () => {
 
       const userData = {
         _id: values._id, 
-        nome: values.nome.toUpperCase(),
+        login: values.login.toUpperCase(),
+//        nome: values.nome.toUpperCase(),
         senha: values.senha
       }        
 
@@ -113,16 +115,16 @@ const PasswordsComponent = () => {
               <Input/>
           </Item>
           <Item
-              name="nome"
-              key={"nome"}
-              label="Nome"
+              name="login"
+              key={"login"}
+              label="Login"
               rules={[{ required: true, 
-                        message: 'Informar seu nome' }]}
+                        message: 'Informar seu login' }]}
               >
               <Input 
                   disabled
                   style={{ textTransform: 'uppercase' }}
-                  placeholder="Seu Nome"
+                  placeholder="Seu Login"
                   prefix={<UserOutlined />} 
                   />
           </Item>

@@ -64,7 +64,8 @@ const ShoppingComponent = () => {
                 comprado:           false,
                 usuarioSolicitacao: user,
                 dataSolicitacao:    Date.now(),
-                nomeSolicitacao:    user.nome,
+                loginSolicitacao:   user.login,
+//                nomeSolicitacao:    user.nome,
             };
 
             await createShopping(newItem).then((response) => {
@@ -127,20 +128,13 @@ const ShoppingComponent = () => {
                 setDados(dadosAux);
 
             }).catch((error)=> {
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
 
         } catch (error) {
-
-            if (error.response) {
-                message.error(error.response.data || 'Erro no servidor');
-            } else {
-                message.error('Erro ao criar!');
-            }
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+            message.error(errorMsg);
         }
 
     };
@@ -165,53 +159,11 @@ const ShoppingComponent = () => {
             setDados(dados.filter((item) => item._id !== id));
 
         }).catch((error)=> {
-            if (error.response) {
-                message.error(error.response.data || 'Erro no servidor');
-            } else {
-                message.error('Erro ao criar!');
-            }
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+            message.error(errorMsg);
         });
         
     };
-
-/*    
-    // 2. Gerar filtros dinâmicos baseados no 'dados'
-    // useMemo garante que o cálculo só refaça se 'data' mudar
-    const empresasFilters = useMemo(() => {
-
-
-        const empresas = dados.map(empresa => empresa.nomesEmpresa)
-
-        // Extrai empresas únicas
-//        const uniqueEmpresas = [...new Set(dados.map(empresa => empresa.nomesEmpresa))];
-/*
-        const uniqueEmpresas = dados.filter(
-            (nomeEmpresa, index, self) =>
-                index === self.findIndex((e) => e.nomeEmpresa === nomeEmpresa.nomeEmpresa)
-        );
-
-//        const nomes = uniqueEmpresas.filter(empresa => values.empresas.includes(empresa.value))
-//        const nomesAux = nomes.map(empresa => empresa.label + ' ')
-
-        // Formata para o padrão { text: string, value: string }
-        return uniqueEmpresas.map(empresa => ({
-            text: empresa.join(' '),
-            value: empresa.join(' '),
-        }))
-        
-        return (
-            {
-                text:  'OUTLET  SAKA ',
-                value: 'OUTLET  SAKA '
-            },
-            {
-                text:  'OUTLET ',
-                value: 'OUTLET '
-            }            
-        )
-
-    }, [dados]);
-*/
 
     const handleSearch = (selectedKeys, confirm, dataIndex) => {
         confirm();
@@ -381,13 +333,13 @@ const ShoppingComponent = () => {
             ),
         },
         {
-            dataIndex:  'nomeSolicitacao',
-            key:  'nomeSolicitacao',
-            title: 'Usuário',
+            dataIndex:  'loginSolicitacao',
+            key:  'loginSolicitacao',
+            title: 'Login',
             fixed: 'left',  // Fixa a coluna
-            sorter: (a, b) => a.nomeSolicitacao.localeCompare(b.nomeSolicitacao),
+            sorter: (a, b) => a.loginSolicitacao.localeCompare(b.loginSolicitacao),
             showSorterTooltip: { target: 'sorter-icon' }, 
-            ...getColumnSearchProps('nomeSolicitacao'),
+            ...getColumnSearchProps('loginSolicitacao'),
             ellipsis: true,
             render: (text, record) => (
                 <span style={{ textDecoration: record.comprado ? 'line-through' : 'none', color: record.comprado ? '#aaa' : '#000' }}>
@@ -519,7 +471,8 @@ const ShoppingComponent = () => {
                                 eliminado:          shopping.eliminado,
                                 usuarioSolicitacao: shopping.usuarioSolicitacao,
                                 dataSolicitacao:    shopping.dataSolicitacao,
-                                nomeSolicitacao:    usuarAux ? usuarAux.nome : ' ',
+                                loginSolicitacao:    usuarAux ? usuarAux.login : ' ',
+//                                nomeSolicitacao:    usuarAux ? usuarAux.nome : ' ',
                                 dataCompra:         shopping.dataCompra, // ? shopping.dataCompra : null,
                                 usuarioCompra:      shopping.usuarioCompra, // ? shopping.usuarioCompra : null
                             })

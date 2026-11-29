@@ -590,9 +590,10 @@ const DraftScheduleComponent = () => {
 
             const typeEventsAtivo = allTypeEvents.filter(tipo => tipo.ativo)
 
+            let tipoAux = []
             if (typeEventsAtivo) {
               
-              const tipoAux = typeEventsAtivo.map(type => ({
+              tipoAux = typeEventsAtivo.map(type => ({
                   id:     type._id,
                   label:  type.tipoEvento,
                   value:  type.tipoEvento,
@@ -603,7 +604,7 @@ const DraftScheduleComponent = () => {
 
             } else {
 
-              const tipoAux = allTypeEvents.map(type => ({
+              tipoAux = allTypeEvents.map(type => ({
                   id:     type._id,
                   label:  type.tipoEvento,
                   value:  type.tipoEvento,

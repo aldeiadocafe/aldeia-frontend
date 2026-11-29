@@ -282,12 +282,8 @@ const SafetyStockComponent = () => {
                 form.setFieldsValue({ empresas: null }) 
 
             }).catch((error)=> {
-
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao criar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
         } else {
 
@@ -299,12 +295,8 @@ const SafetyStockComponent = () => {
                 setFormModal(false)
 
             }).catch((error)=> {
-
-                if (error.response) {
-                    message.error(error.response.data || 'Erro no servidor');
-                } else {
-                    message.error('Erro ao atualizar!');
-                }
+                const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                message.error(errorMsg);
             });
             
         }        

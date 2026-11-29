@@ -402,17 +402,6 @@ const InventoryComponent = () => {
             showSorterTooltip: { target: 'sorter-icon' }, 
             render: (value) => formatter.format(value),
         },
-/*        
-        {
-            title: 'Usuário', 
-            dataIndex: 'usuarioNome', 
-            key: 'usuarioNome',
-            sorter: (a, b) => a.usuarioNome.localeCompare(b.usuarioNome),
-            showSorterTooltip: { target: 'sorter-icon' }, 
-            ...getColumnSearchProps('usuarioNome'),
-            ellipsis: true,
-        },
-*/        
     ]
 
     const colunasContagem = [
@@ -435,6 +424,15 @@ const InventoryComponent = () => {
             sorter: (a, b) => a.countQuantidade - b.countQuantidade,
             showSorterTooltip: { target: 'sorter-icon' }, 
             render: (value) => formatter.format(value),
+        },
+        {
+            title: 'Login', 
+            dataIndex: 'usuarioLogin', 
+            key: 'usuarioLogin',
+            sorter: (a, b) => a.usuarioLogin.localeCompare(b.usuarioLogin),
+            showSorterTooltip: { target: 'sorter-icon' }, 
+            ...getColumnSearchProps('usuarioLogin'),
+            ellipsis: true,
         },
         {
             title: 'Usuário', 
@@ -483,11 +481,8 @@ const InventoryComponent = () => {
                     //setFormModal(false)
 
                 }).catch((error)=> {
-                    if (error.response) {
-                        message.error(error.response.data || 'Erro no servidor');
-                    } else {
-                        message.error('Erro ao criar!');
-                    }
+                    const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                    message.error(errorMsg);
                 });
             } else {
 
@@ -499,12 +494,8 @@ const InventoryComponent = () => {
                     setFormModal(false)
 
                 }).catch((error)=> {
-
-                    if (error.response) {
-                        message.error(error.response.data || 'Erro no servidor');
-                    } else {
-                        message.error('Erro ao criar!');
-                    }
+                    const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                    message.error(errorMsg);
                 });
                 
             }        
@@ -627,10 +618,11 @@ const InventoryComponent = () => {
                         item:               item.item,
                         itCodigo:           item.item.itCodigo,
                         itemDescricao:      item.item.descricao,
-                        unidade:            item.item.unit ? unit.find(unit => unit._id === item.item.unit).unidade : "",
-                        unidDescricao:      item.item.unit ? unit.find(unit => unit._id === item.item.unit).descricao : "",
+                        unidade:            item.item.unit ? unit.find(unit => unit._id === item.item.unit)?.unidade : "",
+                        unidDescricao:      item.item.unit ? unit.find(unit => unit._id === item.item.unit)?.descricao : "",
                         quantidade:         item.quantidade,
-                        usuarioNome:        item.usuarioCriacao ? item.usuarioCriacao.nome : '',
+                        usuarioLogin:       item.usuarioCriacao ? item.usuarioCriacao.login : '',
+//                        usuarioNome:        item.usuarioCriacao ? item.usuarioCriacao.nome : '',
                 }))
 
                 setExpandedItem(itemsAux)
@@ -648,6 +640,7 @@ const InventoryComponent = () => {
                                 id:                 count._id,
                                 dataValidade:       count.dataValidade,
                                 dataContagem:       count.dataCriacao,
+                                usuarioLogin:       count.usuarioCriacao ? count.usuarioCriacao.login : '',
                                 usuarioNome:        count.usuarioCriacao ? count.usuarioCriacao.nome : '',
                                 countQuantidade:    count.quantidade,
                                 itemId:             count.item ? count.item._id : null,        
@@ -800,11 +793,8 @@ const InventoryComponent = () => {
                     if (error.response.data.message) {
                         message.error(error.response.data.message)
                     } else {
-                        if (error.response) {
-                            message.error(error.response.data || 'Erro no servidor');
-                        } else {
-                            message.error('Erro ao finalizar!');
-                        }                
+                        const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                        message.error(errorMsg);
                     }
                 });
 
@@ -880,11 +870,8 @@ const InventoryComponent = () => {
                 if (error.response.data.message) {
                     message.error(error.response.data.message)
                 } else {
-                    if (error.response) {
-                        message.error(error.response.data || 'Erro no servidor');
-                    } else {
-                        message.error('Erro ao finalizar!');
-                    }                
+                    const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+                    message.error(errorMsg);
                 }
             });
             

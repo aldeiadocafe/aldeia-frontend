@@ -362,33 +362,18 @@ const ImportInvoicesComponent = () => {
             message.success('Registro criado com sucesso!')
 
           }).catch((error)=> {
-
-              if (error.response) {
-                  message.error(error.response.data || 'Erro no servidor');
-              } else {
-                  message.error('Erro ao criar!');
-              }
-
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+            message.error(errorMsg);
           });
 
         }).catch((error)=> {
-
-            if (error.response) {
-                message.error(error.response.data || 'Erro no servidor');
-            } else {
-                message.error('Erro ao criar!');
-            }
-            
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+            message.error(errorMsg);
         });
         
     } catch (error) {
-
-      if (error.response) {
-          message.error(error.response.data || 'Erro no servidor');
-      } else {
-          message.error('Erro ao criar!');
-      }
-
+        const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+        message.error(errorMsg);
     }
 
   }

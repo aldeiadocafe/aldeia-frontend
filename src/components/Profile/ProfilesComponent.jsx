@@ -20,7 +20,8 @@ const ProfilesComponent = () => {
 
       const userData = {
         _id: values._id, 
-        nome: values.nome.toUpperCase()};
+        login: values.login.toUpperCase()};
+//        nome: values.nome.toUpperCase()};
 
       if (user.senha !== values.senha) {
         userData.senha = values.senha;
@@ -36,12 +37,8 @@ const ProfilesComponent = () => {
           navigate('/')
 
       }).catch((error)=> {
-
-          if (error.response) {
-              message.error(error.response.data || 'Erro no servidor');
-          } else {
-              message.error('Erro ao criar!');
-          }
+        const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+        message.error(errorMsg);
       });
 
       setLoading(false);    
@@ -89,16 +86,16 @@ const ProfilesComponent = () => {
               <Input/>
           </Item>
           <Item
-              name="nome"
-              key={"nome"}
-              label="Nome"
+              name="login"
+              key={"login"}
+              label="Login"
               rules={[{ required: true, 
-                        message: 'Informar seu nome' }]}
+                        message: 'Informar seu login' }]}
               >
               <Input 
                   disabled
                   style={{ textTransform: 'uppercase' }}
-                  placeholder="Seu Nome"
+                  placeholder="Seu Login"
                   prefix={<UserOutlined />} 
                   />
           </Item>
