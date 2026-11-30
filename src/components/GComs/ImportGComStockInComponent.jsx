@@ -25,6 +25,10 @@ const ImportGComStockInComponent = () => {
   const [empresas,            setEmpresas]            = useState([])
   const [empresaSelecionada,  setEmpresaSelecionada]  = useState('')
 
+  const [allUnits, setAllUnits] = useState([])
+  const [allItems, setAllItems] = useState([])
+  const [allStockBalances, setAllStockBalances] = useState([])
+
   const [fileList,  setFileList]      = useState([])
   const [arquivo,    setArquivo]      = useState([])
   const [progress,  setProgress]      = useState(0)
@@ -221,10 +225,10 @@ const ImportGComStockInComponent = () => {
           return;
         }
 
-        const unit  = await getAllUnits().then(response => response.data)
-        let items = await getAllItems().then(response => response.data) 
+        const unit  = allUnits
+        let items = allItems
 
-        let dadosStockCompleto = await getAllStockBalances().then(response => response.data)
+        let dadosStockCompleto = allStockBalances
 
         let dadosStock = dadosStockCompleto.filter(stock => stock.empresa._id === empresaSelecionada)
 
@@ -236,7 +240,7 @@ const ImportGComStockInComponent = () => {
 
         //Verificar se todos os itens já estão cadastrados
         const novosItens = itemExcel
-                            .filter(excel => !items.some(item => item.itCodigo.trim().toUpperCase() === excel.itCodigo.trim().toUpperCase().trim()))
+                            .filter(excel => !items.some(item => String(item.itCodigo).trim().toUpperCase() === excel.itCodigo.toUpperCase().trim()))
                             .filter(excel => unit.some(unid => unid.unidade.toUpperCase().trim() === excel.unidade.toUpperCase().trim()))
         if (novosItens.length > 0) {
 
@@ -311,7 +315,7 @@ const ImportGComStockInComponent = () => {
 
         if (atualizStock.length > 0 ) {
 
-          updateGComEstoque(atualizStock).then(response => {
+          await updateGComEstoque(atualizStock).then(response => {
 
             message.success(`Atualizado ${atualizStock.length} linhas com sucesso.`);
 
@@ -350,16 +354,14 @@ const ImportGComStockInComponent = () => {
         // O setTimeout deve envolver APENAS o fechamento do loading
         // para dar tempo do React processar a mudança de estado dos dados
         setTimeout(() => {
-          setLoading(false);
+//          setLoading(false);
         }, 100); // Pequeno delay para garantir a renderização
         
       } catch (error) {
 
-          if (error.response) {
-              message.error(error.response.data.message || error.response.data || 'Erro no servidor');
-          } else {
-              message.error('Erro ao criar!');
-          }
+        const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor!'
+        message.error(errorMsg);
+        console.error(error)
 
       } finally {
           setFileList([]); // Limpa o estado quando o arquivo é removido
@@ -403,12 +405,20 @@ const ImportGComStockInComponent = () => {
             setEmpresaSelecionada(user.empresas[0]._id)
             setEmpresas(user.empresas)
 
+            const [resAllUnits, resAllItems, resAllStockBalances ] = await Promise.all([
+              getAllUnits(), getAllItems(), getAllStockBalances()
+            ])
+
+            setAllUnits(resAllUnits.data)
+            setAllItems(resAllItems.data)
+            setAllStockBalances(resAllStockBalances.data)
+
         }
 
         // O setTimeout deve envolver APENAS o fechamento do loading
         // para dar tempo do React processar a mudança de estado dos dados
         setTimeout(() => {
-          setLoading(false);
+//          setLoading(false);
         }, 100); // Pequeno delay para garantir a renderização
 
         

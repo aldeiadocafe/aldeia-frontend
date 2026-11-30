@@ -26,6 +26,10 @@ const ImportEstoqueGComComponent = () => {
   const [empresas,            setEmpresas]            = useState([])
   const [empresaSelecionada,  setEmpresaSelecionada]  = useState('')
 
+  const [allUnits, setAllUnits] = useState([])
+  const [allItems, setAllItems] = useState([])
+  const [allStockBalances, setAllStockBalances] = useState([])
+
   const [fileList,  setFileList]      = useState([])
   const [arquivo,    setArquivo]      = useState([])
   const [progress,  setProgress]      = useState(0)
@@ -304,7 +308,7 @@ const ImportEstoqueGComComponent = () => {
         // Exemplo: Pular as primeiras 3 linhas e ler a partir da 4ª (índice 3)
         // A1-style range pode ser usado: range: "A4:D100"
         // Ou base 0: {s: {r: 3, c: 0}, e: {r: 1000, c: 3}} (Linha 4, Col A até Col D)
-        
+
         const jsonData = XLSX.utils.sheet_to_json(ws, {
           range: 9, // Começa na 11ª linha (pula as primeiras 10)
           header: ["itCodigo", "descricao", "unidade", "quantidade", "estoqueReservado", "estoqueDisponivel", "custoUnitario"]// Opcional: Define nomes de colunas
@@ -316,11 +320,14 @@ const ImportEstoqueGComComponent = () => {
           return;
         }
 
+        const unit = allUnits
+        let items  = allItems
+        let dadosStockCompleto = allStockBalances
+/*        
         const unit  = await getAllUnits().then(response => response.data)
         let items = await getAllItems().then(response => response.data) 
-
         let dadosStockCompleto = await getAllStockBalances().then(response => response.data)
-
+*/        
         let dadosStock = dadosStockCompleto.filter(stock => stock.empresa._id === empresaSelecionada)
 
         // Carregar itens com quantidade <> 0 e diferente de "Total"
@@ -343,8 +350,8 @@ const ImportEstoqueGComComponent = () => {
 
         //Verificar se todos os itens já estão cadastrados
         const novosItens = itemExcel
-                            .filter(excel => !items.some(item => item.itCodigo.trim().toUpperCase() === excel.itCodigo.trim().toUpperCase().trim()))
-                            .filter(excel => unit.some(unid => unid.unidade.toUpperCase().trim() === excel.unidade.toUpperCase().trim()))
+                            .filter(excel => !items.some(item => String(item.itCodigo).toUpperCase().trim() === excel.itCodigo.toUpperCase().trim()))
+                            .filter(excel => unit.some(unid => unid.unidade.toUpperCase().trim() === excel.unidade.toUpperCase().trim()))                            
         if (novosItens.length > 0) {
 
           const criar = novosItens.map(item => ({
@@ -437,7 +444,7 @@ const ImportEstoqueGComComponent = () => {
 
         if (atualizStock.length > 0 ) {
 
-          updateGComEstoque(atualizStock).then(response => {
+          await updateGComEstoque(atualizStock).then(response => {
 
             message.success(`Atualizado ${atualizStock.length} linhas com sucesso.`);
 
@@ -476,16 +483,15 @@ const ImportEstoqueGComComponent = () => {
         // O setTimeout deve envolver APENAS o fechamento do loading
         // para dar tempo do React processar a mudança de estado dos dados
         setTimeout(() => {
-          setLoading(false);
+//bispo          
+//          setLoading(false);
         }, 100); // Pequeno delay para garantir a renderização
         
       } catch (error) {
 
-          if (error.response) {
-              message.error(error.response.data.message || error.response.data || 'Erro no servidor');
-          } else {
-              message.error('Erro ao criar!');
-          }
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor!'
+            message.error(errorMsg);
+            console.error(error)
 
       } finally {
           setFileList([]); // Limpa o estado quando o arquivo é removido
@@ -529,12 +535,20 @@ const ImportEstoqueGComComponent = () => {
             setEmpresaSelecionada(user.empresas[0]._id)
             setEmpresas(user.empresas)
 
+            const [resAllUnits, resAllItems, resAllStockBalances ] = await Promise.all([
+              getAllUnits(), getAllItems(), getAllStockBalances()
+            ])
+
+            setAllUnits(resAllUnits.data)
+            setAllItems(resAllItems.data)
+            setAllStockBalances(resAllStockBalances.data)
+
         }
 
         // O setTimeout deve envolver APENAS o fechamento do loading
         // para dar tempo do React processar a mudança de estado dos dados
         setTimeout(() => {
-          setLoading(false);
+//          setLoading(false);
         }, 100); // Pequeno delay para garantir a renderização
 
         
