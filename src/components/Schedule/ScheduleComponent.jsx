@@ -659,7 +659,6 @@ const ScheduleComponent = () => {
 
               <List
                 label={'Colaboradores'}
-                className="print-three-columns"
                 grid={{
                   gutter: 16, // Espaçamento entre os cards
                   xs: 1,      // 1 coluna em telas muito pequenas (mobile)

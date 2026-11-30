@@ -108,29 +108,6 @@
         margin: 0;
     }
 
-    /* Força o contêiner da lista do AntD a usar 3 colunas */
-    .print-three-columns .ant-row {
-        display: grid !important;
-        grid-template-columns: repeat(3, 1fr) !important;
-        gap: 12px !important;
-        margin: 0 !important;
-    }
-
-    /* Ajusta a largura das colunas internas do AntD */
-    .print-three-columns .ant-col {
-        width: 100% !important;
-        max-width: 100% !important;
-        flex: none !important;
-        padding: 0 !important;
-    }
-
-    /* Evita que um card/item seja cortado ao meio na quebra de página */
-    .print-three-columns .ant-list-item {
-        break-inside: avoid;
-        page-break-inside: avoid;
-        margin-bottom: 0 !important;
-    }
-
     .imprimirTexto {
         font-size: 12pt !important;
         line-height: 1.2 !important;
