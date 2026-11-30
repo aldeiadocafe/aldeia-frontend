@@ -490,14 +490,15 @@ const UsersComponent = () => {
             ...getColumnSearchProps('situacao'),
             ellipsis: true,
         },
+/*        
         {
             title:      "Trabalho",
-            dataIndex:  "horarioTrabalho",
-            key:        "horarioTrabalho",
+            dataIndex:  "horarioTrabalhoFormatado",
+            key:        "horarioTrabalhoFormatado",
             width: 10,
-            sorter: (a, b) => a.horarioTrabalho.localeCompare(b.horarioTrabalho),
+            sorter: (a, b) => a.horarioTrabalhoFormatado.localeCompare(b.horarioTrabalhoFormatado),
             showSorterTooltip: { target: 'sorter-icon' }, 
-            ...getColumnSearchProps('horarioTrabalho'),
+            ...getColumnSearchProps('horarioTrabalhoFormatado'),
             ellipsis: true,
         },
         {
@@ -510,6 +511,7 @@ const UsersComponent = () => {
             ...getColumnSearchProps('horarioIntervalo'),
             ellipsis: true,
         },
+*/        
         {
             dataIndex:  "valeTransporte",
             title:      "Vale Transporte",
@@ -682,7 +684,7 @@ const UsersComponent = () => {
 
         } catch (error) {
 
-            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor'
+            const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor!'
             message.error(errorMsg);
 
             //message.error('Erro ao salvar usuário')
@@ -724,7 +726,7 @@ const UsersComponent = () => {
             setEmpresas(resEmpresas.data)
 
         } catch (error) {
-            message.error('Erro ao carregar dados do servidor.');
+            //message.error('Erro ao carregar dados do servidor.');
             console.error(error);
         } finally {
 

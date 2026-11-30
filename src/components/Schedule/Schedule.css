@@ -68,8 +68,8 @@
     }
 
     .ant-picker-cell-inner {
-        height: 150px !important; /* Defina a altura desejada */
-        line-height: 150px !important; /* Alinha o texto verticalmente se necessário */
+        height: 195px !important; /* Defina a altura desejada */
+        line-height: 195px !important; /* Alinha o texto verticalmente se necessário */
         background-color: transparent !important;
         color: inherit !important;
     }
@@ -85,14 +85,21 @@
         display: none !important;
     }
 
-    /* No seu arquivo CSS global ou Styled Component */
-    .ant-picker-cell-inner {
-        height: 190px !important; /* Defina a altura desejada */
-        line-height: 190px  !important; /* Alinha o texto verticalmente se necessário */
+    /* Evita que a linha da semana seja dividida entre duas páginas */
+    .ant-picker-calendar .ant-picker-content tbody tr {
+        break-inside: avoid;
+        page-break-inside: avoid; /* Fallback para navegadores mais antigos */
     }
 
-    .ocultar-objetos {
-        display: none !important;
+    /* Garante que o cabeçalho com os dias da semana (Dom, Seg, Ter...) repita se virar a página */
+    .ant-picker-calendar .ant-picker-content thead {
+        display: table-header-group;
+    }
+
+    /* No seu arquivo CSS */
+    .ant-picker-calendar-date-value {
+        font-weight: bold !important;
+        font-size: large;
     }
 
     /* Ajusta o tamanho da página se necessário */
@@ -100,5 +107,43 @@
         size: A4 portrait; /* Opções: A3, A4, A5, letter, legal, portrait, landscape */
         margin: 0;
     }
+
+    /* Força o contêiner da lista do AntD a usar 3 colunas */
+    .print-three-columns .ant-row {
+        display: grid !important;
+        grid-template-columns: repeat(3, 1fr) !important;
+        gap: 12px !important;
+        margin: 0 !important;
+    }
+
+    /* Ajusta a largura das colunas internas do AntD */
+    .print-three-columns .ant-col {
+        width: 100% !important;
+        max-width: 100% !important;
+        flex: none !important;
+        padding: 0 !important;
+    }
+
+    /* Evita que um card/item seja cortado ao meio na quebra de página */
+    .print-three-columns .ant-list-item {
+        break-inside: avoid;
+        page-break-inside: avoid;
+        margin-bottom: 0 !important;
+    }
+
+    .imprimirTexto {
+        font-size: 12pt !important;
+        line-height: 1.2 !important;
+    }
+
+    .titulo-impressao {
+        font-size: 12pt !important;
+        line-height: 1.2 !important;
+    }
+
+    .ocultar-objetos {
+        display: none !important;
+    }
+
     
 }

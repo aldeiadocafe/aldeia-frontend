@@ -1,6 +1,6 @@
-import { use, useEffect, useState } from 'react'
-import { Form, Calendar, Modal, Button, DatePicker, Badge, message, Input, Space, Spin, Row, Col, Select, Typography, Tooltip, Radio, Flex } from 'antd';
-import { PrinterOutlined } from '@ant-design/icons';
+import { use, useEffect, useRef, useState } from 'react'
+import { Form, Calendar, Modal, Button, DatePicker, Badge, message, Space, Spin, Row, Col, Select, Typography, Radio, Flex, List, Card, Divider } from 'antd';
+import { ClockCircleOutlined, CoffeeOutlined, PrinterOutlined, UserOutlined } from '@ant-design/icons';
 
 import Title from 'antd/es/typography/Title';
 
@@ -34,7 +34,9 @@ const ScheduleComponent = () => {
     const [typeEvent,   setTypeEvent]   = useState([])
     const [eventosUtil, setEventosUtil] = useState([])
 
+    const [todosColaboradores, setTodosColaboradores] = useState([])
     const [colaboradores,     setColaboradores]   = useState([])
+    const [colabUtil,         setColabUtil]       = useState([])
     const [listarColab,       setListarColab]     = useState([])
     const [optColaboradores, setOptColaboradores] = useState([])
     const [dados,   setDados]   = useState([]);
@@ -55,13 +57,8 @@ const ScheduleComponent = () => {
     
     const [form]    = Form.useForm();
     const { Item }  = Form;
-/*
-    const typeEvent = [
-      { label: 'Trabalho',      value: 'TRABALHO',      cor: '#1677ff'},
-      { label: 'Folga',         value: 'FOLGA',         cor: '#5fb107'},
-      { label: 'Compensatória', value: 'COMPENSATORIA', cor: '#f1b604'}
-    ]
-*/
+
+
     // Abre o modal
     const showModal = async (date, info) => {
 
@@ -78,6 +75,15 @@ const ScheduleComponent = () => {
       }
 
     };
+
+    const handleOnChangeColaborador = (value) => {
+      setFilterResource(value)
+
+      setColabUtil([])
+//      setColabUtil(colaboradores.filter(ativo => value.includes(ativo.userID)))
+      setColabUtil(todosColaboradores.filter(ativo => value.includes(ativo._id)))
+
+    }
 
     const handleListEmpresas = (empresaID) => {
 
@@ -239,6 +245,7 @@ const ScheduleComponent = () => {
     const handleChangeEmpresa = (values) => {
 
       const colabEmp = []
+      setColabUtil([])
 
       for (const colab of colaboradores) {
 
@@ -251,8 +258,15 @@ const ScheduleComponent = () => {
 
       }
 
+      const filtrarColab = todosColaboradores
+                            .filter(colab => colab.horarioTrabalho.length > 0)
+                            .filter((colaborador) =>
+                              colabEmp.some((emp) => emp.userID === colaborador._id))
+
+      setColabUtil(filtrarColab)
       setopcaoColaboradoresFiltro([{ label: 'Todos os Recursos', value: 'ALL' }, ...colabEmp])
       setSelectEmpresas(values)
+
     }
 
     const headerRender = ({ value, type, onChange, onTypeChange }) => {
@@ -331,7 +345,7 @@ const ScheduleComponent = () => {
                             style={{ width: 250 }}
                             mode='multiple'
                             options={opcaoColaboradoresFiltro}
-                            onChange={(value) => setFilterResource(value)}
+                            onChange={handleOnChangeColaborador}
                             showSearch
                             optionFilterProp={"label"}
                           />                        
@@ -422,7 +436,9 @@ const ScheduleComponent = () => {
           setTypeEvent([])
           setEventos([])
           setEventosUtil([])
+          setColabUtil([])
           setPublicacao("")
+          setTodosColaboradores([])
 
           if (user.empresas) {
 
@@ -449,6 +465,7 @@ const ScheduleComponent = () => {
             const allTypeEvents     = preAllTypeEvents?.status      === 'fulfilled' ? preAllTypeEvents.value  : null
             const allSchedules      = preAllSchedules?.status       === 'fulfilled' ? preAllSchedules.value   : null
 
+            setTodosColaboradores(allUsers)
 
             //Usuários
             setopcaoColaboradoresFiltro([])
@@ -516,6 +533,12 @@ const ScheduleComponent = () => {
               end:          dayjs(evento.dia).endOf('day'),
               type:         'success', // Define o tipo de status do Badge (success, error, warning)
             }))
+            
+            // Criar array com Tipo de Eventos Unicos
+            const colabUnic = [...new Set(dadosAux.map(evento => evento.userID))];
+            setColabUtil(allUsers
+                          .filter(colab => colab.horarioTrabalho.length > 0)
+                          .filter(ativo => colabUnic.includes(ativo._id)))
 
             if (dadosAux) {
               setPublicacao(dayjs.utc(dadosAux[0].dataAtivacao)
@@ -574,14 +597,17 @@ const ScheduleComponent = () => {
               <Row justify={"space-between"} align={"middle"}>
 
                 <Col>
-                  <Title level={2}
-                      style={{ color: 'var(--primary-color)'}}
+                  <Title 
+                    className="titulo-impressao"
+                    level={2}
+                    style={{ color: 'var(--primary-color)'}}
                   >Escala de Folga</Title>
                 </Col>
 
                 <Col>
                   <Text 
-                    strong
+                    className='imprimirTexto'
+                    strong                    
                     style={{ 
                       fontSize: 18,
                       color: 'var(--primary-color)'
@@ -606,24 +632,72 @@ const ScheduleComponent = () => {
 //                onSelect={showModal}
             />
 
-            <Flex 
-              style={{ border: '1px solid #f0f0f0', borderRadius: '4px' }}>
-              {eventosUtil.map((item, index) => (
-                <div
-                  key={index}
-                  style={{
-                    flex: 1,
-                    padding: '2px',
-                    textAlign: 'center',
-                    borderRight: index < eventosUtil.length - 1 ? '1px solid #f0f0f0' : 'none',
-                    background: item.cor,
-                    color: 'white'
-                  }}
-                >
-                  {item.tipoEvento}
-                </div>
-              ))}
-            </Flex>
+            <div>
+              <Flex 
+                style={{ border: '1px solid #f0f0f0', borderRadius: '4px' }}>
+                {eventosUtil.map((item, index) => (
+                  <div
+                    key={index}
+                    style={{
+                      flex: 1,
+                      padding: '2px',
+                      textAlign: 'center',
+                      borderRight: index < eventosUtil.length - 1 ? '1px solid #f0f0f0' : 'none',
+                      background: item.cor,
+                      color: 'white'
+                    }}
+                  >
+                    {item.tipoEvento}
+                  </div>
+                ))}
+              </Flex>
+            </div>
+
+            <div>
+              <Title level={4}>Colaborador(es)</Title>
+              <Divider style={{ margin: '5px 0 5px 0' }} />
+
+              <List
+                label={'Colaboradores'}
+                className="print-three-columns"
+                grid={{
+                  gutter: 16, // Espaçamento entre os cards
+                  xs: 1,      // 1 coluna em telas muito pequenas (mobile)
+                  sm: 1,      // 1 coluna em telas pequenas
+                  md: 3,      // 3 colunas a partir de telas médias
+                  lg: 3,
+                  xl: 3,
+                  xxl: 3,
+                }}
+                dataSource={colabUtil}
+                renderItem={(item) => (
+                  <List.Item>
+                    <Card
+                      size='small'
+                      title={
+                        <Space>
+                          <UserOutlined />
+                          <span>{item.nome}</span>
+                        </Space>
+                      }
+                    >
+                      <Space direction="vertical" size="small">
+                        <div>
+                          <ClockCircleOutlined style={{ marginRight: 8, color: '#1677ff' }} />
+                          <Text strong>Trabalho: </Text>
+                          <Text>{item.horarioTrabalho[0]} - {item.horarioTrabalho[1]}</Text>
+                        </div>
+                        <div>
+                          <CoffeeOutlined style={{ marginRight: 8, color: '#fa8c16' }} />
+                          <Text strong>Intervalo: </Text>
+                          <Text>{item.horarioIntervalo[0]} - {item.horarioIntervalo[1]}</Text>
+                        </div>
+                      </Space>
+                    </Card>
+                  </List.Item>
+                )}
+              />
+            </div>
 
             {/* Formulário Modal */}
             <Modal
