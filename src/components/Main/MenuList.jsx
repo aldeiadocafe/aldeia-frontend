@@ -221,7 +221,7 @@ const allMenuItems = [
         label: "GCom",
         children: [            
             {
-                key: 'STOCKGCOM',
+                key: 'GCOMSTOCK',
                 icon: <BsBoxSeam/>,
                 label: 
                     <Link to="/stockgcom">
