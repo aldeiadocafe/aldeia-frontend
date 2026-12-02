@@ -225,7 +225,7 @@ const allMenuItems = [
                 icon: <BsBoxSeam/>,
                 label: 
                     <Link to="/stockgcom">
-                        Estoque Atual.
+                        Estoque Atual
                     </Link>,
 
             },
