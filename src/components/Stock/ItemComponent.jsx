@@ -264,7 +264,7 @@ const ItemComponent = () => {
         setFormModal(false);
         setDeleteModal(false);
         form.resetFields(); //Limpa os campos ao fechar
-        carregarDados();
+//        carregarDados();
     };
 
     const handleOk = async () => {

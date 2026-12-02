@@ -206,7 +206,7 @@ const UnitComponent = () => {
         setDeleteModal(false);
         setIsPopupOpen(false);
         form.resetFields(); //Limpa os campos ao fechar
-        carregarDados();
+//        carregarDados();
     };
 
     const carregarDados = async () => {
