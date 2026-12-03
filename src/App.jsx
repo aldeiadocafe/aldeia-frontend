@@ -46,16 +46,8 @@ import DailyExpenseComponent from './components/Schedule/DailyExpenseComponent';
 
 import './App.css';
 
-
-import { LocaleManager } from '@bryntum/calendar';
-
-import '@bryntum/calendar/locales/calendar.locale.PtBr.js'
 import PermissionsComponent from './components/Settings/PermissionsComponent';
 import ImportGComStockInComponent from './components/GComs/ImportGComStockInComponent';
-
-// Define o idioma para Português do Brasil
-LocaleManager.locale = 'PtBr';
-
 
 // 3. Definir o locale do dayjs globalmente
 dayjs.locale('pt-br');

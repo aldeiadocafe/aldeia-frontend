@@ -1,4 +1,4 @@
-import { use, useEffect, useRef, useState } from 'react'
+import { use, useEffect, useMemo, useRef, useState } from 'react'
 import { Form, Calendar, Modal, Button, DatePicker, Badge, message, Space, Spin, Row, Col, Select, Typography, Radio, Flex, List, Card, Divider } from 'antd';
 import { ClockCircleOutlined, CoffeeOutlined, PrinterOutlined, UserOutlined } from '@ant-design/icons';
 
@@ -31,8 +31,9 @@ const ScheduleComponent = () => {
     const [optionEmpresas,  setOptionEmpresas]= useState([])
     const [selectEmpresas,  setSelectEmpresas]= useState([])
 
-    const [typeEvent,   setTypeEvent]   = useState([])
-    const [eventosUtil, setEventosUtil] = useState([])
+    const [allTypeEvents, setAllTypeEvents] = useState([])
+    const [typeEvent,     setTypeEvent]     = useState([])
+    const [eventosUtil,   setEventosUtil]   = useState([])
 
     const [todosColaboradores, setTodosColaboradores] = useState([])
     const [colaboradores,     setColaboradores]   = useState([])
@@ -46,6 +47,8 @@ const ScheduleComponent = () => {
     const [eventos,           setEventos]           = useState([]);
     const [modalVisivel,      setModalVisivel]      = useState(false);
     const [eventoSelecionado, setEventoSelecionado] = useState(null);
+
+    const [dataVisivel, setDataVisivel] = useState(dayjs())
 
     const [publicacao,        setPublicacao] = useState("")
 
@@ -77,11 +80,31 @@ const ScheduleComponent = () => {
     };
 
     const handleOnChangeColaborador = (value) => {
+
+      setLoading(true);
+
       setFilterResource(value)
 
       setColabUtil([])
 //      setColabUtil(colaboradores.filter(ativo => value.includes(ativo.userID)))
       setColabUtil(todosColaboradores.filter(ativo => value.includes(ativo._id)))
+
+      setLoading(true);
+
+      const eventosExibidos = eventos.filter(evento => evento.dia.month() === dataVisivel.month() 
+                                                    && evento.dia.year() === dataVisivel.year())
+                                     .filter(event => value.some(resource => resource === 'ALL') || 
+                                                     value.some(resource => resource === event.userID))
+                                     .filter(event => selectEmpresas.some(emp => emp === event.empresaID))
+
+      const tiposUnicos = [...new Set(eventosExibidos.map(evento => evento.tipoEventoID))];
+      const novosTipos = allTypeEvents.filter(tipo => tiposUnicos.includes(tipo._id))
+
+      setEventosUtil(() => {
+        return Array.from(new Set([...novosTipos]));
+      });
+
+      setLoading(false);      
 
     }
 
@@ -171,6 +194,27 @@ const ScheduleComponent = () => {
       setIsModalOpen(false);
     };
 
+    const tiposExibidos = useMemo(() => {
+
+      setLoading(true);
+
+      const eventosExibidos = eventos.filter(evento => evento.dia.month() === dataVisivel.month() 
+                                                    && evento.dia.year() === dataVisivel.year())
+                                     .filter(event => filterResource.some(resource => resource === 'ALL') || 
+                                                     filterResource.some(resource => resource === event.userID))
+                                     .filter(event => selectEmpresas.some(emp => emp === event.empresaID))
+
+      const tiposUnicos = [...new Set(eventosExibidos.map(evento => evento.tipoEventoID))];
+      const novosTipos = allTypeEvents.filter(tipo => tiposUnicos.includes(tipo._id))
+
+      setEventosUtil(() => {
+        return Array.from(new Set([...novosTipos]));
+      });
+
+      setLoading(false);
+
+    },[dataVisivel]);
+
     // Renderiza o Badge no calendário caso a data esteja dentro do intervalo
     const cellRender = (currentDate) => {
 
@@ -244,6 +288,8 @@ const ScheduleComponent = () => {
 
     const handleChangeEmpresa = (values) => {
 
+      setLoading(true);
+
       const colabEmp = []
       setColabUtil([])
 
@@ -266,6 +312,21 @@ const ScheduleComponent = () => {
       setColabUtil(filtrarColab)
       setopcaoColaboradoresFiltro([{ label: 'Todos os Recursos', value: 'ALL' }, ...colabEmp])
       setSelectEmpresas(values)
+
+      const eventosExibidos = eventos.filter(evento => evento.dia.month() === dataVisivel.month() 
+                                                    && evento.dia.year() === dataVisivel.year())
+                                     .filter(event =>  filterResource.some(resource => resource === 'ALL') || 
+                                                     filterResource.some(resource => resource === event.userID))
+                                     .filter(event => values.some(emp => emp === event.empresaID))
+
+      const tiposUnicos = [...new Set(eventosExibidos.map(evento => evento.tipoEventoID))];
+      const novosTipos = allTypeEvents.filter(tipo => tiposUnicos.includes(tipo._id))
+
+      setEventosUtil(() => {
+        return Array.from(new Set([...novosTipos]));
+      });
+
+      setLoading(false);
 
     }
 
@@ -433,6 +494,7 @@ const ScheduleComponent = () => {
           setLoading(true);
           setEmpresa(null);
           setOptColaboradores([])
+          setAllTypeEvents([])
           setTypeEvent([])
           setEventos([])
           setEventosUtil([])
@@ -461,11 +523,11 @@ const ScheduleComponent = () => {
             ])
 
             const allUsers          = preAllUsers?.status           === 'fulfilled' ? preAllUsers.value       : null
-//            const allUsers          = preAllUsers.data
-            const allTypeEvents     = preAllTypeEvents?.status      === 'fulfilled' ? preAllTypeEvents.value  : null
+            const allTypeEventsAux  = preAllTypeEvents?.status      === 'fulfilled' ? preAllTypeEvents.value  : null
             const allSchedules      = preAllSchedules?.status       === 'fulfilled' ? preAllSchedules.value   : null
 
             setTodosColaboradores(allUsers)
+            setAllTypeEvents(allTypeEventsAux)
 
             //Usuários
             setopcaoColaboradoresFiltro([])
@@ -498,7 +560,7 @@ const ScheduleComponent = () => {
             setColaboradores(formatarUser)    //Carrega todos os colabores
             setListarColab(formatarUser)      //Filtrar os colaboradores por empresa
 
-            const tipoAux = allTypeEvents
+            const tipoAux = allTypeEventsAux
                               .filter(tipo => tipo.ativo)
                               .map(type => ({
               id:     type._id,
@@ -507,12 +569,7 @@ const ScheduleComponent = () => {
               cor:    type.cor
             }))
 
-            if (tipoAux) {
-              setTypeEvent(tipoAux)
-            } else {
-              setTypeEvent(allTypeEvents)
-            }
-
+            setTypeEvent(tipoAux)
 
             const dadosAux = allSchedules
                                 .filter(evento => evento.usuario?._id && evento.tipoEvento?._id)
@@ -534,7 +591,6 @@ const ScheduleComponent = () => {
               type:         'success', // Define o tipo de status do Badge (success, error, warning)
             }))
             
-            // Criar array com Tipo de Eventos Unicos
             const colabUnic = [...new Set(dadosAux.map(evento => evento.userID))];
             setColabUtil(allUsers
                           .filter(colab => colab.horarioTrabalho.length > 0)
@@ -548,13 +604,15 @@ const ScheduleComponent = () => {
             setEventos(dadosAux)
 
             // Criar array com Tipo de Eventos Unicos
-            const tipoEventosUnicos = [...new Set(dadosAux.map(evento => evento.tipoEventoID))];
-            const tpEvent = allTypeEvents.filter(tipo => tipoEventosUnicos.includes(tipo._id))
+            const tipoEventosUnicos = [...new Set(dadosAux
+                                              .filter(evento => evento.dia.isSame(dayjs(), 'month'))  // Filtra apenas os eventos do mês atual
+                                              .map(evento => evento.tipoEventoID))];
+            const tpEvent = allTypeEventsAux.filter(tipo => tipoEventosUnicos.includes(tipo._id))
 
             if (tpEvent) {
               setEventosUtil(tpEvent)
             } else {
-              setEventosUtil(allTypeEvents)
+              setEventosUtil(allTypeEventsAux)
             }
 
             // O setTimeout deve envolver APENAS o fechamento do loading
@@ -626,6 +684,10 @@ const ScheduleComponent = () => {
             </div>
 
             <Calendar 
+                value={dataVisivel}
+                onPanelChange={(novaData) => setDataVisivel(novaData)}
+                onSelect={(novaData) => setDataVisivel(novaData)}                
+                mode="month"
                 cellRender={cellRender} 
                 headerRender={headerRender}
 //                fullCellRender={dateCellRender}   //// Renderiza a célula sem o atributo 'title' que o Ant Design coloca por padrão
