@@ -713,6 +713,11 @@ const UsersComponent = () => {
 
     const carregarDados = async () => {
 
+        // Detecta o tipo de conexão (padrão é 5 segundos, mas vira 15 segundos se for 3G/2G)
+        const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;        
+        const isSlow = connection && (connection.effectiveType === '2g' || connection.effectiveType === '3g');
+        const timeoutDuration = isSlow ? 30000 : 3000; 
+
         setLoading(true)
         setActiveTab('sistema')
         try {
@@ -724,6 +729,12 @@ const UsersComponent = () => {
 
             setUsuarios(resUsuarios.data)
             setEmpresas(resEmpresas.data)
+
+            // O setTimeout deve envolver APENAS o fechamento do loading
+            // para dar tempo do React processar a mudança de estado dos dados
+            setTimeout(() => {
+              setLoading(false);
+            }, timeoutDuration); // Pequeno delay para garantir a renderização
 
         } catch (error) {
             //message.error('Erro ao carregar dados do servidor.');
@@ -741,7 +752,35 @@ const UsersComponent = () => {
     }
 
     useEffect(() => {
+
         carregarDados()
+/*        
+        const carregar = async () => {
+            setLoading(true)
+            setActiveTab('sistema')
+            try {
+
+                const [resUsuarios, resEmpresas] = await Promise.all([
+                    getAllUsers(),
+                    getAllCompanys()
+                ])
+
+                setUsuarios(resUsuarios.data)
+                setEmpresas(resEmpresas.data)
+
+            } catch (error) {
+                //message.error('Erro ao carregar dados do servidor.');
+                console.error(error);
+            } finally {
+
+                setSelectedRowKeys([]);
+                setLoading(false);
+
+            }
+
+        }
+        carregar()
+*/        
     },[]);
 
     useEffect(() => {
