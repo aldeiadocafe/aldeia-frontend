@@ -13,7 +13,7 @@ import './Schedule.css';
 import { getAllUsers } from '../../services/UserService';
 import { getAllTypeEvents } from '../../services/TypeEventService';
 import { getAllSchedules } from '../../services/ScheduleService';
-import { activateDraft, createDrafSchedules, getAllDrafSchedules, saveAllDraft } from '../../services/DraftScheduleService';
+import { activateDraft, getAllDrafSchedules, saveAllDraft } from '../../services/DraftScheduleService';
 
 const { Text } = Typography;
 
@@ -495,11 +495,12 @@ const DraftScheduleComponent = () => {
         carregarEventos();
       }).catch((error) => {
 
-        if (error.response) {
-            messageApi.error(error.response.data.message || 'Erro no servidor');
-        } else {
-            messageApi.error('Erro ao ativar Nova Escala!');
-        }        
+        const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor!'
+        message.error(errorMsg);
+
+        //message.error('Erro ao salvar usuário')
+        console.error(error)
+
       })
       
       setLoading(false);

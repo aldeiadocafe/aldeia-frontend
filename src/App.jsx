@@ -43,11 +43,12 @@ import DraftScheduleComponent from './components/Schedule/DraftScheduleComponent
 import TypeEventComponent from './components/Schedule/TypeEventComponent';
 import VersionScheduleComponent from './components/Schedule/VersionScheduleComponent';
 import DailyExpenseComponent from './components/Schedule/DailyExpenseComponent';
-
-import './App.css';
-
 import PermissionsComponent from './components/Settings/PermissionsComponent';
 import ImportGComStockInComponent from './components/GComs/ImportGComStockInComponent';
+
+import './App.css';
+import ScheduleRuleComponent from './components/Schedule/ScheduleRuleComponent';
+
 
 // 3. Definir o locale do dayjs globalmente
 dayjs.locale('pt-br');
@@ -262,6 +263,15 @@ function App() {
                         {<ScheduleComponent/>}
                       </PrivateRoute>
                     }/>
+
+                  {/* http://localhost:5173/scheduleruleschedule bispo*/}
+                  <Route path='/scheduleruleschedule'    
+                    element={
+                      <PrivateRoute>
+                        {<ScheduleRuleComponent/>}
+                      </PrivateRoute>
+                    }/>
+                    
 
                   {/* http://localhost:5173/draftSchedules */}
                   <Route path='/draftSchedules'    

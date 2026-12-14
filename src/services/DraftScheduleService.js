@@ -16,3 +16,5 @@ export const deleteDrafSchedules = (draftId) => axios.delete(REST_API_BASE_URL +
 export const saveAllDraft = (draft) => axios.post(REST_API_BASE_URL + '/saveDraft', draft);
 
 export const activateDraft = (ativarDraft) => axios.post(REST_API_BASE_URL + '/activateDraft', ativarDraft);
+
+export const criarRegra = (ativarDraft) => axios.post(REST_API_BASE_URL + '/createRule', ativarDraft);

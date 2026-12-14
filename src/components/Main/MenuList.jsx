@@ -7,6 +7,7 @@ import { BiBox, BiBuilding, BiUnite } from 'react-icons/bi';
 import { BsBoxSeam, BsCashStack, BsCart2, BsListTask, BsCalendar2Range, BsCalendar3 } from 'react-icons/bs';
 import { useAuth } from '../Login/AuthContext';
 import { opcoesMenu } from '../../config/constant';
+import { AiOutlineAppstoreAdd } from 'react-icons/ai';
 
 const { useBreakpoint } = Grid
 
@@ -174,6 +175,15 @@ const allMenuItems = [
 
                     },
                     {
+                        key: 'SCHEDULERULESCHEDULE',
+//                            icon: <FunnelPlotOutlined />,
+                        icon: <AiOutlineAppstoreAdd />,
+                        label: 
+                            <Link to="/scheduleruleschedule">
+                                Regras
+                            </Link>,
+                    },
+                    {
                         key: 'SCHEDULENEWSCHEDULE',
 //                            icon: <FunnelPlotOutlined />,
                         icon: <ScheduleOutlined />,
@@ -181,7 +191,6 @@ const allMenuItems = [
                             <Link to="/draftSchedules">
                                 Nova Escala
                             </Link>,
-
                     },
                 ]
             },
@@ -240,26 +249,6 @@ const allMenuItems = [
             },
         ]
     },
-/*        
-    { 
-        key: 'mnuReceipt',
-        icon: <BiBox />,
-        label: "Recebimento",
-        children: [
-            {
-                key: 'mnuImportarNFe',
-                icon: <BsReceiptCutoff />,
-                label: 
-                    <Link to="/importarnfe">
-                        Importar NFe
-                    </Link>,
-            },
-        ]
-    },
-// XS < 576px; SM >= 576PX; MD >= 768px; LG >= 992px; XL >= 1200px; XXL >= 1600px
-*/        
-    // Este item só aparece em telas grandes (lg ou superior)
-//        screens.xs &&
     { 
         key: 'MNUSYSTEM',
         icon: <SettingOutlined />,

@@ -58,6 +58,7 @@ export const opcoesMenu = [
                             key:      'SCHEDULEMAINTENANCE',
                             children: [
                                 { title: 'Tipo Evento',     key: 'SCHEDULEVENTTYPE'     },
+                                { title: 'Regra Escala',    key: 'SCHEDULERULESCHEDULE'  },
                                 { title: 'Nova Escala',     key: 'SCHEDULENEWSCHEDULE'  },
                             ]
                         },
