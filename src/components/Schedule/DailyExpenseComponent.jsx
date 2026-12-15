@@ -341,8 +341,8 @@ const DailyExpenseComponent = () => {
                 }
 
                 agrupado[chave].dias  += 1
-                agrupado[chave].valeTransporte  += eventos.user.valeTransporte
-                agrupado[chave].valeRefeicao    += eventos.user.valeRefeicao
+                agrupado[chave].valeTransporte  += eventos.user.valeTransporte  ? eventos.user.valeTransporte   : 0
+                agrupado[chave].valeRefeicao    += eventos.user.valeRefeicao    ? eventos.user.valeRefeicao     : 0
 
             })
 
@@ -507,8 +507,8 @@ const DailyExpenseComponent = () => {
 
                                 //Calcular valores
                                 eventos.map(({ valeTransporte, valeRefeicao }) => {
-                                    totalValeRefeicao   += valeRefeicao
-                                    totalValeTransporte += valeTransporte                                    
+                                    totalValeRefeicao   += valeRefeicao     ? valeRefeicao      : 0
+                                    totalValeTransporte += valeTransporte   ? valeTransporte    : 0
                                 })
 
                                 return (
