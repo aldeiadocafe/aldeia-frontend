@@ -589,7 +589,7 @@ const UsersComponent = () => {
                 situacao:           record.situacao,
                 valeTransporte:     record.valeTransporte,
                 valeRefeicao:       record.valeRefeicao,
-                cartaoOnibus:       record.cartoOnibus,
+                cartaoOnibus:       record.cartaoOnibus,
                 visualizarEscalas:  record.visualizarEscalas,
                 empresas:           record.empresas
                                     ? record.empresas.map(empresa => empresa._id)
@@ -647,7 +647,7 @@ const UsersComponent = () => {
                                          fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
-                cartaoOnibus:       values.cartoOnibus,
+                cartaoOnibus:       values.cartaoOnibus,
                 visualizarEscalas:  values.visualizarEscalas,
                 empresas:           values.empresas,
                 situacao:           values.situacao,
@@ -672,7 +672,7 @@ const UsersComponent = () => {
                                          fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
-                cartaoOnibus:       values.cartoOnibus,
+                cartaoOnibus:       values.cartaoOnibus,
                 visualizarEscalas:  values.visualizarEscalas,
                 empresas:           values.empresas,
                 situacao:           values.situacao,
