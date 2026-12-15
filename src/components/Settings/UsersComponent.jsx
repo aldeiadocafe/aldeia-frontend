@@ -28,6 +28,7 @@ const UsersComponent = () => {
     const [activeTab,       setActiveTab]       = useState('sistema');
     const [valeRefeicao,    setValeRefeicao]    = useState(0)
     const [valeTransporte,  setValeTransporte]  = useState(0)
+    const [cartaoOnibus,    setCartaoOnibus]    = useState('')
 
     const [modalManutencao, setModalVisible] = useState(false)
     const [deleteModal,  setDeleteModal]  = useState(false)
@@ -337,6 +338,17 @@ const UsersComponent = () => {
                         </Col>
                     </Row>
                     <Row gutter={16}>
+                        <Col xs={24} md={12}>
+                            <Item
+                                name="cartaoOnibus"
+                                label="Cartão Ônibus"
+                            >
+                                <Input 
+                                    placeholder="Número do cartão de Ônibus" 
+                                    style={{ textTransform: 'uppercase' }}
+                                    />
+                            </Item>
+                        </Col>
                         <Col xs={24} md={8}>
                             <Item
                                 name="visualizarEscalas"                                    
@@ -577,6 +589,7 @@ const UsersComponent = () => {
                 situacao:           record.situacao,
                 valeTransporte:     record.valeTransporte,
                 valeRefeicao:       record.valeRefeicao,
+                cartaoOnibus:       record.cartoOnibus,
                 visualizarEscalas:  record.visualizarEscalas,
                 empresas:           record.empresas
                                     ? record.empresas.map(empresa => empresa._id)
@@ -634,6 +647,7 @@ const UsersComponent = () => {
                                          fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
+                cartaoOnibus:       values.cartoOnibus,
                 visualizarEscalas:  values.visualizarEscalas,
                 empresas:           values.empresas,
                 situacao:           values.situacao,
@@ -658,6 +672,7 @@ const UsersComponent = () => {
                                          fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
+                cartaoOnibus:       values.cartoOnibus,
                 visualizarEscalas:  values.visualizarEscalas,
                 empresas:           values.empresas,
                 situacao:           values.situacao,
