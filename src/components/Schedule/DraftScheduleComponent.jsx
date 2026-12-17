@@ -620,7 +620,26 @@ const DraftScheduleComponent = () => {
 
             if (allDraftSchedules) {
 
-              const dadosEvento = allDraftSchedules
+              const ordenado = [...allDraftSchedules]
+                .filter(draft => draft.empresa 
+                              && draft.usuario
+                        )
+                .sort((a,b) => {
+/*
+                // 1. Ordenar por empresa
+                const comparacaoEmpresa = a.empresa.nome.localeCompare(b.empresa.nome)
+
+                // Se as empresas forem diferentes, retorna a ordem delas
+                if (comparacaoEmpresa !== 0) {
+                  return comparacaoEmpresa
+                }
+*/
+                // 2. Se as empresas forem iguais, desempata por usuario
+                return a.usuario.nome.localeCompare(b.usuario.nome)
+
+              })
+
+              const dadosEvento = ordenado
                               .filter(evento => evento.usuario?._id && evento.tipoEvento?._id)
                               .filter(evento => usuariosAtivo.find(ativo => ativo._id === evento.usuario._id))
                               .filter(evento => tipoAux.find(tipo => tipo.id === evento.tipoEvento._id))
@@ -645,7 +664,26 @@ const DraftScheduleComponent = () => {
 
             } else {
 
-              const dadosEvento = allSchedules
+              const ordenado = [...allSchedules]
+                .filter(regra => regra.empresa 
+                              && regra.usuario
+                        )
+                .sort((a,b) => {
+/*
+                // 1. Ordenar por empresa
+                const comparacaoEmpresa = a.empresa.nome.localeCompare(b.empresa.nome)
+
+                // Se as empresas forem diferentes, retorna a ordem delas
+                if (comparacaoEmpresa !== 0) {
+                  return comparacaoEmpresa
+                }
+*/
+                // 2. Se as empresas forem iguais, desempata por usuario
+                return a.usuario.nome.localeCompare(b.usuario.nome)
+
+              })
+
+              const dadosEvento = ordenado
                             .filter(evento => evento.usuario?._id && evento.tipoEvento?._id)
                             .filter(evento => usuariosAtivo.find(ativo => ativo._id === evento.usuario._id))
                             .filter(evento => tipoAux.find(tipo => tipo.id === evento.tipoEvento._id))
