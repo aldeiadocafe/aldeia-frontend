@@ -423,7 +423,7 @@ const DailyExpenseComponent = () => {
                         <Form
                             form={formPesquisa}
                             initialValues={{
-                                escala: 'ATIVA'
+//                                escala: 'ATIVA'
                             }}
                             onFinish={btnCalcular}
                         >
