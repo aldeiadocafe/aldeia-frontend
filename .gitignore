@@ -1,3 +1,6 @@
+# Ignorar Arquivos
+src/config/constant.js
+
 # Dependencies
 node_modules/
 .pnp
