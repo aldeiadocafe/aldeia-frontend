@@ -13,6 +13,8 @@ import { getAllTypeEvents } from '../../services/TypeEventService';
 import { createScheduleRule, getAllSchedulesRules, saveAllRule } from '../../services/ScheduleRuleService';
 import { criarRegra, getAllDrafSchedules } from '../../services/DraftScheduleService';
 
+const { RangePicker } = DatePicker
+
 dayjs.extend(utc)
 
 const ScheduleRuleComponent = () => {
@@ -349,7 +351,6 @@ const ScheduleRuleComponent = () => {
         setModalGeracao(true)
     }
 
-
     const desabilitarNaoDomingos = (current) => {
         return current && current.day() !== 0
     }
@@ -361,7 +362,7 @@ const ScheduleRuleComponent = () => {
     const confirmaGeracao = async(event) => {
 
         event.preventDefault()
-//        setLoading(true)
+        setLoading(true)
 
         try {
 
@@ -431,32 +432,35 @@ const ScheduleRuleComponent = () => {
             //Criar o Draft
             //Valida os campos do formulário antes de prosseguir
             const values = await formModal.validateFields()
-            const dataSelecionada = values.dataDomingo
+            const periodoSelecionado = values.periodo
 
-            let dtAtual = new Date(dataSelecionada.year(), dataSelecionada.month(), dataSelecionada.date()); // No JS, os meses vão de 0 a 11
+            let dtAtual = periodoSelecionado[0].toDate()
 
-            // 2. Define dataInter como dataInicial + 14 dias
-            const dtInter = new Date(dtAtual);
-            dtInter.setDate(dtAtual.getDate() + 14);
-
-            // 3. Descobre o último dia do mês em que a dataInter se encontra
-            // Passar dia '0' no mês seguinte retorna o último dia do mês atual
-            const ultimoDiaDoMes = new Date(dtInter.getFullYear(), dtInter.getMonth() + 1, 0);
+/*
+            let dtAtual = new Date(periodoSelecionado[0].year(), 
+                                    periodoSelecionado[0].month(), 
+                                    periodoSelecionado[0].date()); // No JS, os meses vão de 0 a 11
+*/
 
             const datas = []
-            while (dtAtual <= ultimoDiaDoMes) {
+            while ( dtAtual <= values.periodo[1].toDate()) {
 
                 datas.push(new Date(dtAtual))
                 dtAtual.setDate(dtAtual.getDate() + 1)
+
             }
+            
+
+//bispo            
+
 
             const dadosSalvar = []
             allScheduleRule.map(regra => {
 
-                let dias = 0
+                let dia = periodoSelecionado[0].day()   // Zero é Domingo, 1- Segunda
                 datas.map(datas => {
 
-                    const chave = `dia${dias}`
+                    const chave = `dia${dia}`
                     const dadosAux = {
 //                        ruleID:     regra._id,
                         empresa:    regra.empresa,
@@ -467,19 +471,20 @@ const ScheduleRuleComponent = () => {
 
                     dadosSalvar.push(dadosAux)
 
-                    dias += 1
-                    if (dias > 13) { dias = 0}
+                    dia += 1
+                    if (dia > 13) { dia = 0}
 
                 })
 
             })
 
             await criarRegra(dadosSalvar)
+            
             message.success('Criada Nova Escala!')
 
             // Fecha o modal e limpa o campo
             setModalGeracao(false);
-            form.resetFields();
+            formModal.resetFields();
 
         } catch (error) {
 
@@ -718,16 +723,30 @@ const ScheduleRuleComponent = () => {
                     form={formModal}
                     name='form_modal'
                     layout='vertical'
-//                    onFinish={confirmaGeracao}
-                    initialValues={{
-                        dataDomingo: dayjs() 
-                    }}
-                >
+                >                    
 
                     <br/>
+
+                    <Item
+                        name="periodo"
+                        label="Período Geração"
+                        rules={[
+                            {
+                                required: true,
+                                message: "Informar período para geração da Nova Escala"
+                            }
+                        ]}
+                    >
+
+                        <RangePicker
+                            format="DD/MM/YYYY"
+                        />
+
+                    </Item>
+{/*                    
                     <Item
                         name="dataDomingo"
-                        label="Data Inicial (Apenas Domingos)"
+                        label="Data Inicial"
                         rules={[
                             { required: true, message: 'Por favor, selecione um domingo.' },
                             
@@ -753,7 +772,7 @@ const ScheduleRuleComponent = () => {
                         />
 
                     </Item>
-
+*/}
                     <p>Tem certeza que deseja <strong>Gerar Nova Escala</strong>?</p>
                     <p>Esta ação não poderá ser desfeita.</p>
 
