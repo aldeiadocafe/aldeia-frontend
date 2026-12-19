@@ -1,5 +1,5 @@
 # Ignorar Arquivos
-src/config/constant.js
+# src/config/constant.js
 
 # Dependencies
 node_modules/
