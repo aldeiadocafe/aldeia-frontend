@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { AppstoreAddOutlined, CheckOutlined, CheckSquareOutlined, DeleteOutlined, EditOutlined, EyeInvisibleOutlined, EyeOutlined, EyeTwoTone, FileSearchOutlined, IdcardOutlined, LockOutlined, SearchOutlined, UserOutlined } from '@ant-design/icons';
-import { Table, Input, Button, Space, Modal, Form, message, Tooltip, Popconfirm, Spin, Select, Row, Col, InputNumber, Checkbox, Tabs, TimePicker} from 'antd'
+import { Table, Input, Button, Space, Modal, Form, message, Tooltip, Popconfirm, Spin, Select, Row, Col, InputNumber, Checkbox, Tabs, TimePicker, DatePicker} from 'antd'
 import { PatternFormat } from 'react-number-format'; // Recomendado: PatternFormat para máscaras fixas
 import { cpf, cnpj } from 'cpf-cnpj-validator';
 
@@ -79,110 +79,122 @@ const UsersComponent = () => {
                 </span>
             ),
             forceRender: true, // Mantém os campos montados no DOM mesmo quando a aba está oculta
-            children: (                
-                <Row gutter={16}>
-                    <Item
-                        name={"_id"}
-                        style={{ display: 'none'}}
-                    >
-                        <Input />
-                    </Item>
-                    <Col xs={24} md={12}>
+            children: (     
+                <div>
+                    <Row gutter={16}>
                         <Item
-                            name="nome"
-                            label="Nome Completo"
-                            rules={[{ required: true, message: 'Informe o nome completo' }]}
+                            name={"_id"}
+                            style={{ display: 'none'}}
                         >
+                            <Input />
+                        </Item>
+                        <Col span={12}>
+                            <Item
+                                name="nome"
+                                label="Nome Completo"
+                                rules={[{ required: true, message: 'Informe o nome completo' }]}
+                            >
+                                <Input 
+                                    placeholder="Ex: João da Silva" 
+                                    style={{ textTransform: 'uppercase' }}
+                                    />
+                            </Item>
+                        </Col>
+                        <Col span={12}>
+                            <Item
+                                name="email"
+                                label="E-mail"
+                                rules={[
+                                    { required: true, message: 'Informe o e-mail' },
+                                    { type: 'email', message: 'E-mail inválido' },
+                                ]}
+                            >
+                                <Input 
+                                    style={{ textTransform: 'uppercase' }}
+                                    placeholder="joao.silva@empresa.com.br" />
+                            </Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        <Col span={12}>
+                            <Item
+                                name="login"
+                                label="Usuário (Login)"
+                                rules={[{ required: true, message: 'Informe o login' }]}
+                            >
                             <Input 
-                                placeholder="Ex: João da Silva" 
                                 style={{ textTransform: 'uppercase' }}
+                                placeholder="joao.silva" 
                                 />
-                        </Item>
-                    </Col>
-
-                    <Col xs={24} md={12}>
-                        <Item
-                            name="email"
-                            label="E-mail"
-                            rules={[
-                                { required: true, message: 'Informe o e-mail' },
-                                { type: 'email', message: 'E-mail inválido' },
-                            ]}
-                        >
-                            <Input 
-                                style={{ textTransform: 'uppercase' }}
-                                placeholder="joao.silva@empresa.com.br" />
-                        </Item>
-                    </Col>
-
-                    <Col xs={24} md={8}>
-                        <Item
-                            name="login"
-                            label="Usuário (Login)"
-                            rules={[{ required: true, message: 'Informe o login' }]}
-                        >
-                        <Input 
-                            style={{ textTransform: 'uppercase' }}
-                            placeholder="joao.silva" 
-                            />
-                        </Item>
-                    </Col>
-
-                    <Col xs={24} md={8}>
-                        <Item
-                            name="senha"
-                            label="Senha"
-                            rules={[{ required: true, message: 'Informe a senha' }, { min: 3, message: 'Mínimo 3 caracteres' }]}
-                        >
-                        <Input.Password 
-                            prefix={<LockOutlined />} 
-                            allowClear                    
-                            placeholder="******" />
-                        </Item>
-                    </Col>
-
-                    <Col xs={24} md={8}>
-                        <Item
-                            name={"situacao"}
-                            label="Situação"
-                            rules={[{required: true, message: 'Selecionar Situação'}]}
+                            </Item>
+                        </Col>
+                        <Col span={12}>
+                            <Item
+                                name="senha"
+                                label="Senha"
+                                rules={[{ required: true, message: 'Informe a senha' }, { min: 3, message: 'Mínimo 3 caracteres' }]}
                             >
-                            <Select
-                                placeholder="Selecionar uma situação"
-                                allowClear  //Permite limpar seleção
+                            <Input.Password 
+                                prefix={<LockOutlined />} 
+                                allowClear                    
+                                placeholder="******" />
+                            </Item>
+                        </Col>
+                    </Row>
+                    <Row gutter={16}>
+                        <Col span={6}>
+                            <Item
+                                name={"situacao"}
+                                label="Situação"
+                                rules={[{required: true, message: 'Selecionar Situação'}]}
+                                >
+                                <Select
+                                    placeholder="Selecionar uma situação"
+                                    allowClear  //Permite limpar seleção
+                                >
+                                    <Option value="ATIVO">ATIVO</Option>
+                                    <Option value="OBSOLETO">OBSOLETO</Option>
+                                </Select>
+                            </Item>
+                        </Col>
+                        <Col span={4}>
+                            <Item
+                                name="visualizarEscalas"                                    
+                                valuePropName='checked'
+                                label="Visualizar"
                             >
-                                <Option value="ATIVO">ATIVO</Option>
-                                <Option value="OBSOLETO">OBSOLETO</Option>
-                            </Select>
-                        </Item>
-                    </Col>
+                                <Checkbox
+                                >
+                                    Escalas 
+                                </Checkbox>
+                            </Item>
+                        </Col>
+                        <Col span={14}>
+                            <Item
+                                name="empresas"
+                                label={"Empresas"}
+                                rules={[{required: true, 
+                                        message: 'Informar Empresa'}]}
+                                >
+                                <Select
+                                    placeholder="Selecionar Empresa"
+                                    optionLabelProp='label'
+                                    mode="multiple"
+                                    allowClear  //Permite limpar seleção
 
-                    <Col xs={24} md={8}>
-                        <Item
-                            name="empresas"
-                            label={"Empresas"}
-                            rules={[{required: true, 
-                                    message: 'Informar Empresa'}]}
-                            >
-                            <Select
-                                placeholder="Selecionar Empresa"
-                                optionLabelProp='label'
-                                mode="multiple"
-                                allowClear  //Permite limpar seleção
-
-                                //Mapeia o array de empresas
-                                options={
-                                    empresas.map( emp => ({
-                                        value: emp._id,
-                                        label: emp.nome
-                                    }))
-                                }
-                            >
-                            </Select>
-                        </Item>
-                    </Col>
-
-                </Row>
+                                    //Mapeia o array de empresas
+                                    options={
+                                        empresas.map( emp => ({
+                                            value: emp._id,
+                                            label: emp.nome
+                                        }))
+                                    }
+                                >
+                                </Select>
+                            </Item>
+                        </Col>
+                    </Row>
+                </div>
             ),
         },
         {
@@ -196,7 +208,18 @@ const UsersComponent = () => {
             children: (     
                 <div>
                     <Row gutter={16}>
-                        <Col xs={24} md={8}>
+                        <Col span={6}>
+                            <Item
+                                name="dataDesligamento"
+                                label="Desligamento"
+                            >
+                            <DatePicker 
+                                format={"DD/MM/YYYY"}
+                                placeholder='Desligamento'
+                            />
+                            </Item>
+                        </Col>
+                        <Col span={9}>
                             <Item
                                 name="horarioTrabalho"
                                 label="Jornada de Trabalho"
@@ -233,10 +256,10 @@ const UsersComponent = () => {
                             />                                          
                             </Item>
                         </Col>
-                        <Col xs={24} md={12}>
+                        <Col span={9}>
                             <Item
                                 name="horarioIntervalo"
-                                label="Horário de Intervalo (Início - Fim)"
+                                label="Horário de Intervalo"
                                 dependencies={['horarioTrabalho']}
                                 // Mostra o asterisco visual de obrigatório dinamicamente
                                 required={Boolean(horarioTrabalho && horarioTrabalho.length === 2)}
@@ -303,7 +326,7 @@ const UsersComponent = () => {
                         </Col>
                     </Row>
                     <Row gutter={16}>
-                        <Col xs={24} md={8}>
+                        <Col span={12}>
                             <Item
                                 name="valeRefeicao"
                                 label="Vale Refeição"
@@ -320,7 +343,7 @@ const UsersComponent = () => {
                             </Item>
                         </Col>
 
-                        <Col xs={24} md={8}>
+                        <Col span={12}>
                             <Item
                                 name="valeTransporte"
                                 label="Vale Transporte"
@@ -338,7 +361,7 @@ const UsersComponent = () => {
                         </Col>
                     </Row>
                     <Row gutter={16}>
-                        <Col xs={24} md={12}>
+                        <Col span={15}>
                             <Item
                                 name="cartaoOnibus"
                                 label="Cartão Ônibus"
@@ -347,18 +370,6 @@ const UsersComponent = () => {
                                     placeholder="Número do cartão de Ônibus" 
                                     style={{ textTransform: 'uppercase' }}
                                     />
-                            </Item>
-                        </Col>
-                        <Col xs={24} md={8}>
-                            <Item
-                                name="visualizarEscalas"                                    
-                                valuePropName='checked'
-                                label="Escalas"
-                            >
-                                <Checkbox
-                                >
-                                    Visualizar Escalas
-                                </Checkbox>
                             </Item>
                         </Col>
                     </Row>
@@ -472,6 +483,7 @@ const UsersComponent = () => {
             ...getColumnSearchProps('nome'),
             ellipsis: true,
         },
+/*        
         {
             title:      "E-mail",
             dataIndex:  "email",
@@ -481,7 +493,7 @@ const UsersComponent = () => {
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('email'),
             ellipsis: true,
-        },
+        },        
         {
             title:      "Telefone",
             dataIndex:  "telefone",
@@ -492,6 +504,7 @@ const UsersComponent = () => {
             ...getColumnSearchProps('telefone'),
             ellipsis: true,
         },
+*/        
         {
             title:      "Situação",
             dataIndex:  "situacao",
@@ -501,17 +514,24 @@ const UsersComponent = () => {
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('situacao'),
             ellipsis: true,
-        },
-/*        
+        },        
         {
             title:      "Trabalho",
-            dataIndex:  "horarioTrabalhoFormatado",
-            key:        "horarioTrabalhoFormatado",
+            dataIndex:  "horarioTrabalho",
+            key:        "horarioTrabalho",
             width: 10,
-            sorter: (a, b) => a.horarioTrabalhoFormatado.localeCompare(b.horarioTrabalhoFormatado),
+            sorter: (a, b) => a.horarioTrabalho.localeCompare(b.horarioTrabalho),
             showSorterTooltip: { target: 'sorter-icon' }, 
-            ...getColumnSearchProps('horarioTrabalhoFormatado'),
+            ...getColumnSearchProps('horarioTrabalho'),
             ellipsis: true,
+            render: (range) => {
+
+                // Verifica se o array existe e possui os dois valores preenchidos
+                if (!range || !range[0] || !range[1]) return '-';
+                
+                    return `${range[0]} - ${range[1]}`;
+
+            },
         },
         {
             title:      "Intervalo",
@@ -522,21 +542,39 @@ const UsersComponent = () => {
             showSorterTooltip: { target: 'sorter-icon' }, 
             ...getColumnSearchProps('horarioIntervalo'),
             ellipsis: true,
+            render: (range) => {
+
+                // Verifica se o array existe e possui os dois valores preenchidos
+                if (!range || !range[0] || !range[1]) return '-';
+                
+                    return `${range[0]} - ${range[1]}`;
+
+            },
         },
-*/        
         {
             dataIndex:  "valeTransporte",
-            title:      "Vale Transporte",
+            title:      "Transporte",
             align: 'right',
             width: 3,
-            render: (value) => formatter.format(value)
+            render: (value) => value ? formatter.format(value) : "0,00"
         },
         {
             dataIndex:  "valeRefeicao",
-            title:      "Vale Refeição",
+            title:      "Refeição",
             align: 'right',
             width: 3,
-            render: (value) => formatter.format(value)
+            render: (value) => value ? formatter.format(value) : "0,00"
+        },
+        {
+            dataIndex:  "dataDesligamento",
+            title:      "Desligamento",
+            sorter: (a, b) => new Date(a.dataDesligamento).getTime() - new Date(b.dataDesligamento).getTime(),
+            // Optional: set a default sort order
+            defaultSortOrder: 'descend', 
+            showSorterTooltip: { target: 'sorter-icon' }, 
+            ellipsis: true,
+            render: (text) => text ? dayjs.utc(text).format('DD/MM/YYYY') : "",
+
         },
         
     ]
@@ -589,6 +627,7 @@ const UsersComponent = () => {
                 situacao:           record.situacao,
                 valeTransporte:     record.valeTransporte,
                 valeRefeicao:       record.valeRefeicao,
+                dataDesligamento:   record.dataDesligamento ? dayjs.utc(record.dataDesligamento) : null,
                 cartaoOnibus:       record.cartaoOnibus,
                 visualizarEscalas:  record.visualizarEscalas,
                 empresas:           record.empresas
@@ -647,6 +686,7 @@ const UsersComponent = () => {
                                          fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
+                dataDesligamento:   dayjs.utc(values.dataDesligamento),
                 cartaoOnibus:       values.cartaoOnibus,
                 visualizarEscalas:  values.visualizarEscalas,
                 empresas:           values.empresas,
@@ -672,6 +712,7 @@ const UsersComponent = () => {
                                          fimIntervalo.format('HH:mm')] : [],
                 valeTransporte:     values.valeTransporte,
                 valeRefeicao:       values.valeRefeicao,
+                dataDesligamento:   dayjs.utc(values.dataDesligamento),
                 cartaoOnibus:       values.cartaoOnibus,
                 visualizarEscalas:  values.visualizarEscalas,
                 empresas:           values.empresas,
@@ -695,6 +736,7 @@ const UsersComponent = () => {
 
             }
             setModalVisible(false)
+            form.resetFields()
             carregarDados()
 
         } catch (error) {
@@ -863,9 +905,15 @@ const UsersComponent = () => {
             {/* Modal de Form */}
             <Modal
                 title={ "Manutenção Usuário"}
-                width={"100vw"}
-                style={{ top: 20, padding: 0, margin: 15 }}
                 open={modalManutencao}
+                centered
+                width={700}
+                styles={{
+                body: {
+                    overflow: 'hidden', // Garante que não apareça barra de rolagem interna
+                    paddingTop: 8,
+                },
+                }}                
                 onCancel={() => setModalVisible(false)}        
                 onOk={handleModalManutencao} // Dispara o onFinish do Form
             >        
@@ -875,12 +923,14 @@ const UsersComponent = () => {
                     onFinish={handleSave}
                     initialValues={{
                         situacao: 'ATIVO',
-                        visualizarEscalas: false
+                        visualizarEscalas: false,
+                        dataDesligamento: undefined
                     }}
-                    >
+                    >                        
                     <Tabs 
                         activeKey={activeTab}
                         onChange={setActiveTab}
+                        defaultActiveKey="sistema" 
                         items={abas}
                         />
                 </Form>
