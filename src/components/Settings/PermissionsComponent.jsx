@@ -4,7 +4,7 @@ import Title from 'antd/es/typography/Title';
 import { useEffect, useState } from "react";
 import { useAuth } from "../Login/AuthContext";
 import { getAllUsers, updateUser } from "../../services/UserService";
-import { opcoesMenu } from "../../config/constant";
+import { OPCOES_MENU } from "../../config/constantMenu";
 
 
 const PermissionsComponent = () => {
@@ -30,7 +30,7 @@ const PermissionsComponent = () => {
     const [modalGravar,     setModalGravar]     = useState(false)
     const [modalDuplicar,   setModalDuplicar]   = useState(false)
 
-    const treeDados = opcoesMenu
+    const treeDados = OPCOES_MENU
 
 /*    
     const treeDados = [

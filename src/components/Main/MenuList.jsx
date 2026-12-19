@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 import { BiBox, BiBuilding, BiUnite } from 'react-icons/bi';
 import { BsBoxSeam, BsCashStack, BsCart2, BsListTask, BsCalendar2Range, BsCalendar3 } from 'react-icons/bs';
 import { useAuth } from '../Login/AuthContext';
-import { opcoesMenu } from '../../config/constant';
+import { OPCOES_MENU } from '../../config/constantMenu'
 import { AiOutlineAppstoreAdd } from 'react-icons/ai';
 
 const { useBreakpoint } = Grid
@@ -351,7 +351,7 @@ const MenuList = () => {
 
                 // Map retorna um array de arrays: [[item1, item2], [item3]]
                 // flatMap retorna um único array plano: [item1, item2, item3]
-                const caminhoCompleto = user.permissions.flatMap(opcao => encontrarCaminho(opcoesMenu, opcao))
+                const caminhoCompleto = user.permissions.flatMap(opcao => encontrarCaminho(OPCOES_MENU, opcao))
                         
                 permissoes = [
                     ...new Set(
