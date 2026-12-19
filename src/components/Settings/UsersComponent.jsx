@@ -570,7 +570,6 @@ const UsersComponent = () => {
             title:      "Desligamento",
             sorter: (a, b) => new Date(a.dataDesligamento).getTime() - new Date(b.dataDesligamento).getTime(),
             // Optional: set a default sort order
-            defaultSortOrder: 'descend', 
             showSorterTooltip: { target: 'sorter-icon' }, 
             ellipsis: true,
             render: (text) => text ? dayjs.utc(text).format('DD/MM/YYYY') : "",
