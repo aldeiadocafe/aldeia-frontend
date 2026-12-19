@@ -14,6 +14,7 @@ import { getAllUsers } from '../../services/UserService';
 import { getAllTypeEvents } from '../../services/TypeEventService';
 import { getAllSchedules } from '../../services/ScheduleService';
 import { activateDraft, getAllDrafSchedules, saveAllDraft } from '../../services/DraftScheduleService';
+import { AiOutlineCopy } from 'react-icons/ai';
 
 const { Text } = Typography;
 
@@ -26,6 +27,7 @@ const DraftScheduleComponent = () => {
     const [optionEmpresas,  setOptionEmpresas]= useState([])
     const [selectEmpresas,  setSelectEmpresas]= useState([])
 
+    const [allUsers,  setAllUsers]  = useState([])
     const [typeEvent, setTypeEvent] = useState([])
 
     const [colaboradores,     setColaboradores]   = useState([])
@@ -45,9 +47,10 @@ const DraftScheduleComponent = () => {
     const [opcaoColaboradoresFiltro,  setopcaoColaboradoresFiltro]  = useState([])
     const [filterResource,            setFilterResource]            = useState(['ALL']);
 
-    const [isModalOpen,   setIsModalOpen]   = useState(false);
-    const [modalGravar,   setModalGravar]   = useState(false)
-    const [modalAtivacao, setModalAtivacao] = useState(false)
+    const [isModalOpen,   setIsModalOpen]         = useState(false);
+    const [modalGravar,   setModalGravar]         = useState(false)
+    const [modalAtivacao, setModalAtivacao]       = useState(false)
+    const [modalEscalaAtiva, setModalEscalaAtiva] = useState(false)
     
     const [form]    = Form.useForm();
     const { Item }  = Form;
@@ -168,6 +171,98 @@ const DraftScheduleComponent = () => {
       }
 
       setOptColaboradores(colabEmp)
+
+    }
+
+    //Copiar o Schedule Ativo
+    const handleCopiar = () => {
+
+      setModalEscalaAtiva(true)
+
+    }
+
+    const copiarEscalaAtiva = async () => {
+//bispo
+      // Detecta o tipo de conexão (padrão é 5 segundos, mas vira 15 segundos se for 3G/2G)
+      const connection = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+      const isSlow = connection && (connection.effectiveType === '2g' || connection.effectiveType === '3g');
+      const timeoutDuration = isSlow ? 15000 : 3000; 
+
+      try {
+
+        setEventos([])
+
+        const [profileAllSchedules] = await Promise.allSettled([    // Promise.all( >> Se alguma requeste falhar, o programa para
+          getAllSchedules().then( async (response) => response.data)
+        ])
+
+        const allSchedules      = profileAllSchedules?.status       === 'fulfilled' ? profileAllSchedules.value       : null
+
+        let usuariosAtivo = []
+
+        if (user.visualizarEscalas) {
+
+          usuariosAtivo = allUsers 
+              .filter(user => user.empresas.length > 0 && 
+                      user.situacao === 'ATIVO'
+              )
+              .filter(colab => colab.empresas.some(emp => empresa.includes(emp._id)))
+
+        } else {
+
+          usuariosAtivo = [user]
+
+        }
+
+        const ordenado = [...allSchedules]
+          .filter(regra => regra.empresa 
+                        && regra.usuario
+                  )
+          .sort((a,b) => {
+
+          // 2. Se as empresas forem iguais, desempata por usuario
+          return a.usuario.nome.localeCompare(b.usuario.nome)
+
+        })
+
+        const dadosEvento = ordenado
+                      .filter(evento => evento.usuario?._id && evento.tipoEvento?._id)
+                      .filter(evento => usuariosAtivo.find(ativo => ativo._id === evento.usuario._id))
+                      .filter(evento => typeEvent.find(tipo => tipo.id === evento.tipoEvento._id))
+                      .map(evento => ({
+            id:           evento._id,
+            key:          evento._id,                
+            empresaID:    evento.empresa._id,
+            userID:       evento.usuario._id,
+            content:      evento.usuario.nome,
+            tipoEventoID: evento.tipoEvento ? evento.tipoEvento._id         : null,
+            tipoEvento:   evento.tipoEvento ? evento.tipoEvento.tipoEvento  : null,
+            color:        evento.tipoEvento ? evento.tipoEvento.cor         : "#DA291C", // Caso o Tipo de Evento tenha sido eliminado
+            dia:          dayjs(evento.dia).startOf('day'),
+            start:        dayjs(evento.dia).startOf('day'),
+            end:          dayjs(evento.dia).endOf('day'),
+            type:         'success', // Define o tipo de status do Badge (success, error, warning)
+          }))
+
+        setEventosInic(dadosEvento)
+        setEventos(dadosEvento)
+
+        setIsNewEventos(false)
+
+        setModalEscalaAtiva(false)
+
+        // O setTimeout deve envolver APENAS o fechamento do loading
+        // para dar tempo do React processar a mudança de estado dos dados
+        setTimeout(() => {
+//                setLoading(false);
+        }, timeoutDuration); // Pequeno delay para garantir a renderização
+
+
+      } catch (error) {
+          console.error(error);
+      } finally {
+          setLoading(false);
+      }
 
     }
 
@@ -554,10 +649,13 @@ const DraftScheduleComponent = () => {
               getAllSchedules().then( async (response) => response.data)
             ])
 
-            const allUsers          = profileAllUsers?.status           === 'fulfilled' ? profileAllUsers.value           : null
+            const allUsersAux       = profileAllUsers?.status           === 'fulfilled' ? profileAllUsers.value           : null
             const allTypeEvents     = profileAllTypeEvents?.status      === 'fulfilled' ? profileAllTypeEvents.value      : null
             const allDraftSchedules = profileAllDraftSchedules?.status  === 'fulfilled' ? profileAllDraftSchedules.value  : null
             const allSchedules      = profileAllSchedules?.status       === 'fulfilled' ? profileAllSchedules.value       : null
+
+
+            setAllUsers(allUsersAux)
 
             //Usuários
             setopcaoColaboradoresFiltro([])
@@ -566,7 +664,7 @@ const DraftScheduleComponent = () => {
 
             if (user.visualizarEscalas) {
 
-              usuariosAtivo = allUsers 
+              usuariosAtivo = allUsersAux 
                   .filter(user => user.empresas.length > 0 && 
                           user.situacao === 'ATIVO'
                   )
@@ -765,10 +863,14 @@ const DraftScheduleComponent = () => {
 
             {/* 3. Botão à Direita */}
             <div 
-              style={{ flex: 1, display: 'flex', justifyContent: 'flex-end' }}>
+              style={{ flex: 1, 
+                      display: 'flex', 
+                      justifyContent: 'flex-end',
+                      marginLeft: '15px' }}>
                 {isNewEventos && (
                   <Button 
                       type='primary'
+                      size='small'
                       className="ocultar-objetos"
                       icon={<AppstoreAddOutlined />}
                       onClick={() => setIsNewEventos(false)}
@@ -777,22 +879,38 @@ const DraftScheduleComponent = () => {
                   </Button>
                 )}
                 {!isNewEventos && (
-                  <Space>
-                    <Button
-                      className="ocultar-objetos"
-                      onClick={handleCancelEscala}
-                    >
-                      Cancelar
-                    </Button>
-                    <Button 
-                        type='primary'
+                  <Space size={24}>
+                    <Space>
+                      <Button
                         className="ocultar-objetos"
-                        icon={<SaveOutlined />}
-                        onClick={handleSalvar}
-                        >
-                            Salvar
-                    </Button>
-                    <Button 
+                        onClick={handleCancelEscala}
+                      >
+                        Cancelar
+                      </Button>
+                      <Button 
+                          type='primary'
+                          className="ocultar-objetos"
+                          icon={<SaveOutlined />}
+                          onClick={handleSalvar}
+                          >
+                              Salvar
+                      </Button>
+                    </Space>
+                    <Space>
+                      <Tooltip
+                        title="Copiar a Escala Ativa"
+                        placement='top'>
+                        <Button 
+                          type='primary'
+                          className="ocultar-objetos"
+                          style={{ backgroundColor: '#d28108', borderColor: '#d28108' }}
+                          icon={<AiOutlineCopy />}
+                          onClick={handleCopiar}
+                          >
+                              Copiar
+                        </Button>
+                      </Tooltip>
+                      <Button 
                         type='primary'
                         className="ocultar-objetos"
                         style={{ backgroundColor: '#52c41a', borderColor: '#52c41a' }}
@@ -800,7 +918,8 @@ const DraftScheduleComponent = () => {
                         onClick={handleOkDraft}
                         >
                             Ativar
-                    </Button>
+                      </Button>
+                    </Space>
                   </Space>
                 )}
             </div>            
@@ -944,6 +1063,21 @@ const DraftScheduleComponent = () => {
             <p>Tem certeza que deseja ativar <strong>Nova Escala</strong>?</p>
             <p>Esta ação não poderá ser desfeita.</p>
           </Modal>
+
+          <Modal
+              title="Copiar Escala Ativa"
+              open={modalEscalaAtiva}
+              onOk={copiarEscalaAtiva}
+              onCancel={() => setModalEscalaAtiva(false)}
+              okText="OK"
+              cancelText="Cancelar"
+  //              okButtonProps={{ danger: true }} // Deixa o botão de confirmação vermelho
+          >
+              <br/>
+              <p>Ao confirmar a <strong>Escala Ativa</strong> será copiada.</p>
+              <p>Esta ação não poderá ser desfeita.</p>
+          </Modal>
+
 
         </Spin>
 
