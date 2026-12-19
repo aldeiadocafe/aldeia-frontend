@@ -163,12 +163,13 @@ const ScheduleRuleComponent = () => {
             const auxID = crypto.randomUUID()
 
             const registro = { 
-                key:        auxID, 
-                id:         auxID, 
-                ruleID:     null,
-                empresa:    empresa,
-                usuarioID:  func._id,
-                nome:       func.nome, 
+                key:                auxID, 
+                id:                 auxID, 
+                ruleID:             null,
+                empresa:            empresa,
+                usuarioID:          func._id,
+                nome:               func.nome,
+                dataDesligamento:   func.dataDesligamento
             };
 
             listaDias.forEach((dia) => {
@@ -243,13 +244,14 @@ const ScheduleRuleComponent = () => {
                     }, {})
 
                     return {
-                        id:         rule._id,
-                        key:        rule._id,
-                        ruleID:     rule._id,
-                        empresa:    rule.empresa._id,
-                        nome:       rule.usuario?.nome,
-                        usuarioID:  rule.usuario?._id,
-                        periodo:    rule.periodo,
+                        id:                 rule._id,
+                        key:                rule._id,
+                        ruleID:             rule._id,
+                        empresa:            rule.empresa._id,
+                        nome:               rule.usuario?.nome,
+                        usuarioID:          rule.usuario?._id,
+                        dataDesligamento:   rule.usuario?.dataDesligamento,
+                        periodo:            rule.periodo,
                         ...diasFormatados
                     }
                         
@@ -275,12 +277,13 @@ const ScheduleRuleComponent = () => {
                                     const auxID = crypto.randomUUID()
 
                                     const registro = { 
-                                        key:        auxID, 
-                                        id:         auxID,
-                                        ruleID:     null,
-                                        empresa:    empresa._id,
-                                        usuarioID:  usuario._id,
-                                        nome:       usuario.nome, 
+                                        key:                auxID, 
+                                        id:                 auxID,
+                                        ruleID:             null,
+                                        empresa:            empresa._id,
+                                        usuarioID:          usuario._id,
+                                        nome:               usuario.nome,
+                                        dataDesligamento:   usuario.dataDesligamento
                                     };
 
                                     listaDias.forEach((dia) => {
@@ -450,26 +453,28 @@ const ScheduleRuleComponent = () => {
 
             }
             
-
-//bispo            
-
-
-            const dadosSalvar = []
+            const dadosSalvar = []            
             allScheduleRule.map(regra => {
 
                 let dia = periodoSelecionado[0].day()   // Zero é Domingo, 1- Segunda
                 datas.map(datas => {
 
-                    const chave = `dia${dia}`
-                    const dadosAux = {
-//                        ruleID:     regra._id,
-                        empresa:    regra.empresa,
-                        usuario:    regra.usuarioID,
-                        tipoEvento: regra[chave].tipoID,
-                        dia:        datas
-                    }
+                    if (regra.dataDesligamento === undefined
+                        || regra.dataDesligamento >= new Date(datas).toISOString().split('T')[0]) 
+                    {
 
-                    dadosSalvar.push(dadosAux)
+                        const chave = `dia${dia}`
+                        const dadosAux = {
+    //                        ruleID:     regra._id,
+                            empresa:    regra.empresa,
+                            usuario:    regra.usuarioID,
+                            tipoEvento: regra[chave].tipoID,
+                            dia:        datas
+                        }
+
+                        dadosSalvar.push(dadosAux)
+                        
+                    }
 
                     dia += 1
                     if (dia > 13) { dia = 0}
@@ -485,6 +490,7 @@ const ScheduleRuleComponent = () => {
             // Fecha o modal e limpa o campo
             setModalGeracao(false);
             formModal.resetFields();
+            form.resetFields()
 
         } catch (error) {
 
@@ -779,7 +785,6 @@ const ScheduleRuleComponent = () => {
                 </Form>
             </Modal>
 
-            
             <Modal
                 title="Nova Escala"
                 open={modalNovaEscala}
@@ -793,7 +798,6 @@ const ScheduleRuleComponent = () => {
                 <p>Existe uma <strong>Nova Escala em Edição</strong>. Deseja continuar?</p>
                 <p>Esta ação não poderá ser desfeita.</p>
             </Modal>
-
 
         </Spin>
 
