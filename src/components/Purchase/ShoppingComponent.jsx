@@ -453,6 +453,7 @@ const ShoppingComponent = () => {
                     
                     const dadosAux = response.data
                                         .filter(item => !item.eliminado)
+                                        .filter(shopping => shopping.usuarioSolicitacao)
                                         .map(shopping => {
 
                         const empresasAux = shopping.empresas.filter(item => ids.includes(item._id))
@@ -476,7 +477,7 @@ const ShoppingComponent = () => {
                                 dataCompra:         shopping.dataCompra, // ? shopping.dataCompra : null,
                                 usuarioCompra:      shopping.usuarioCompra, // ? shopping.usuarioCompra : null
                             })
-                                
+
                         }
 
                     })
