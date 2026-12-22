@@ -483,8 +483,7 @@ const ScheduleRuleComponent = () => {
 
             })
 
-            await criarRegra(dadosSalvar)
-            
+            await criarRegra(dadosSalvar)            
             message.success('Criada Nova Escala!')
 
             // Fecha o modal e limpa o campo
@@ -563,6 +562,7 @@ const ScheduleRuleComponent = () => {
                     message.success('Regra de Escala atualizada com sucesso!')            
             }
             carregarDados()
+            form.resetFields()
 
         } catch (error) {
             const errorMsg = error.response?.data?.message || error.message || 'Erro no servidor!'
@@ -606,7 +606,8 @@ const ScheduleRuleComponent = () => {
             <Form 
                 form={form} 
                 style={{ width: '100%',
-                 }}>
+                 }}
+                 >
 
                 <Card
                     size='small'
