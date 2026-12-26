@@ -321,7 +321,9 @@ const DraftScheduleComponent = () => {
             inicial = inicial.add(1, 'day'); // Soma 1 dia
           }
 
-          setEventos([...eventos, ...eventoAux]);
+           // ✅ Forma correta: garante o estado mais atualizado
+          //setEventos([...eventos, ...eventoAux]);
+          setEventos((prevEventos) => [...prevEventos, ...eventoAux])
 
         }
 
@@ -825,6 +827,25 @@ const DraftScheduleComponent = () => {
     useEffect(() => {
         carregarEventos();
     },[]);
+
+    useEffect(() => {
+
+        const handleKeyDown = (event) => {
+            if (event.key === 'Enter' && isModalOpen) {
+                event.preventDefault()
+                handleOk()
+
+            }
+        }
+
+        window.addEventListener('keydown', handleKeyDown)
+
+        //Limpar o evento quando o componente desmonta ou modal fecha
+        return () => {
+            window.removeEventListener('keydown', handleKeyDown)
+        }
+
+    }, [isModalOpen])
 
   return (
     <div
