@@ -1,4 +1,4 @@
-import { use, useEffect, useState } from 'react'
+import { use, useEffect, useRef, useState } from 'react'
 import { Form, Calendar, Modal, Button, DatePicker, Badge, Space, Spin, Row, Col, Select, Typography, Tooltip, Radio, Flex, Popconfirm, message } from 'antd';
 import { AppstoreAddOutlined, PrinterOutlined, SaveOutlined, ScheduleOutlined } from '@ant-design/icons';
 
@@ -54,6 +54,8 @@ const DraftScheduleComponent = () => {
     
     const [form]    = Form.useForm();
     const { Item }  = Form;
+
+    const eventosRef = useRef([])
 
 /*
     const typeEvent = [
@@ -266,6 +268,11 @@ const DraftScheduleComponent = () => {
 
     }
 
+    const atualizarEventos = (novosEventos) => {
+      eventosRef.current = novosEventos
+      setEventos(novosEventos)
+    }
+
     // Salva o intervalo selecionado no estado do calendário
     const handleOk = () => {
 
@@ -290,11 +297,15 @@ const DraftScheduleComponent = () => {
           while (inicial.isBefore(final) || inicial.isSame(final, 'day')) {
 
             const idAux = crypto.randomUUID() // Gera um ID como: "10b9a3ee-1234-4bd1-9aa6-123456789abc"
-
+/*
             //Verifica se já existe FUNCIONARIO/DIA
             const jaExiste = eventos.some(evento => evento.userID === listColaboradores &&
                                                     evento.dia.isSame(inicial, 'day')
             )
+*/
+
+            const jaExiste = eventosRef.current.some(evento => evento.userID === listColaboradores &&
+                                                    evento.dia.isSame(inicial, 'day'))
 
             if (jaExiste) {
               message.error(`No dia ${inicial.startOf('day').format('DD/MM/YYYY')} já tem evento!`);
@@ -323,7 +334,10 @@ const DraftScheduleComponent = () => {
 
            // ✅ Forma correta: garante o estado mais atualizado
           //setEventos([...eventos, ...eventoAux]);
-          setEventos((prevEventos) => [...prevEventos, ...eventoAux])
+          //setEventos((prevEventos) => [...prevEventos, ...eventoAux])
+
+          const listaAtualizada = [...eventos, ...eventoAux]
+          atualizarEventos(listaAtualizada)
 
         }
 
