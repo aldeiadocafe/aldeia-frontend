@@ -1,4 +1,4 @@
-import { use, useEffect, useRef, useState } from 'react'
+import { use, useEffect, useState } from 'react'
 import { Form, Calendar, Modal, Button, DatePicker, Badge, Space, Spin, Row, Col, Select, Typography, Tooltip, Radio, Flex, Popconfirm, message } from 'antd';
 import { AppstoreAddOutlined, PrinterOutlined, SaveOutlined, ScheduleOutlined } from '@ant-design/icons';
 
@@ -54,8 +54,6 @@ const DraftScheduleComponent = () => {
     
     const [form]    = Form.useForm();
     const { Item }  = Form;
-
-    const eventosRef = useRef([])
 
 /*
     const typeEvent = [
@@ -268,11 +266,6 @@ const DraftScheduleComponent = () => {
 
     }
 
-    const atualizarEventos = (novosEventos) => {
-      eventosRef.current = novosEventos
-      setEventos(novosEventos)
-    }
-
     // Salva o intervalo selecionado no estado do calendário
     const handleOk = () => {
 
@@ -297,15 +290,11 @@ const DraftScheduleComponent = () => {
           while (inicial.isBefore(final) || inicial.isSame(final, 'day')) {
 
             const idAux = crypto.randomUUID() // Gera um ID como: "10b9a3ee-1234-4bd1-9aa6-123456789abc"
-/*
+
             //Verifica se já existe FUNCIONARIO/DIA
             const jaExiste = eventos.some(evento => evento.userID === listColaboradores &&
                                                     evento.dia.isSame(inicial, 'day')
             )
-*/
-
-            const jaExiste = eventosRef.current.some(evento => evento.userID === listColaboradores &&
-                                                    evento.dia.isSame(inicial, 'day'))
 
             if (jaExiste) {
               message.error(`No dia ${inicial.startOf('day').format('DD/MM/YYYY')} já tem evento!`);
@@ -332,12 +321,7 @@ const DraftScheduleComponent = () => {
             inicial = inicial.add(1, 'day'); // Soma 1 dia
           }
 
-           // ✅ Forma correta: garante o estado mais atualizado
-          //setEventos([...eventos, ...eventoAux]);
-          //setEventos((prevEventos) => [...prevEventos, ...eventoAux])
-
-          const listaAtualizada = [...eventos, ...eventoAux]
-          atualizarEventos(listaAtualizada)
+          setEventos([...eventos, ...eventoAux]);
 
         }
 
@@ -402,7 +386,7 @@ const DraftScheduleComponent = () => {
                                     <Text 
                                       style={{ 
                                         maxWidth: 100,
-                                        color: 'black',
+                                        color: '#ffffff',
                                       }} // Define o limite de largura para o texto
                                       ellipsis={true}
                               //        ellipsis={{ tooltip: { title: item.content } }} // Ativa as reticências e o tooltip opcional
@@ -841,25 +825,6 @@ const DraftScheduleComponent = () => {
     useEffect(() => {
         carregarEventos();
     },[]);
-
-    useEffect(() => {
-
-        const handleKeyDown = (event) => {
-            if (event.key === 'Enter' && isModalOpen) {
-                event.preventDefault()
-                handleOk()
-
-            }
-        }
-
-        window.addEventListener('keydown', handleKeyDown)
-
-        //Limpar o evento quando o componente desmonta ou modal fecha
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown)
-        }
-
-    }, [isModalOpen])
 
   return (
     <div
