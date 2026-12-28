@@ -402,7 +402,7 @@ const DraftScheduleComponent = () => {
                                     <Text 
                                       style={{ 
                                         maxWidth: 100,
-                                        color: '#ffffff',
+                                        color: 'black',
                                       }} // Define o limite de largura para o texto
                                       ellipsis={true}
                               //        ellipsis={{ tooltip: { title: item.content } }} // Ativa as reticências e o tooltip opcional
