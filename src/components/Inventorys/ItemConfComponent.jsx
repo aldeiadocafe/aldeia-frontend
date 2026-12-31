@@ -210,7 +210,7 @@ const ItemConfComponent = () => {
                     // 'label' é o que aparece no dropdown
                     label: (
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span>{item.descricao}</span>
+                            <span>{item.descricao} - {item.itCodigo}</span>
                         </div>
                     ),
                     _idItem:    item?._id,
