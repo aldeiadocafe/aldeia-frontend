@@ -210,7 +210,7 @@ const ItemConfComponent = () => {
                     // 'label' é o que aparece no dropdown
                     label: (
                         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-                            <span>{item.descricao} - {item.itCodigo}</span>
+                            <span>{item.itCodigo} - {item.descricao}</span>
                         </div>
                     ),
                     _idItem:    item?._id,
@@ -222,6 +222,7 @@ const ItemConfComponent = () => {
             }));
                 
         }
+
         setOptDescricao(res)
 
     };
@@ -480,7 +481,7 @@ const ItemConfComponent = () => {
                                 unit:       item.unit,
                                 unidade:    item.unit?.unidade,
                                 value:      item.descricao,
-                                label:      item.descricao
+                                label:      `${item.itCodigo} - ${item.descricao}`
                             }
                     })
 
