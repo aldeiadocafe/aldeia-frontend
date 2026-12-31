@@ -184,7 +184,15 @@ const ItemConfComponent = () => {
             title:      "Quantidade",
             align: 'right',
             render: (value) => formatter.format(value)
-        }
+        },
+        {
+            dataIndex:  "itCodigo",
+            title:      "Código",
+            sorter: (a, b) => a.itCodigo.localeCompare(b.itCodigo),
+            showSorterTooltip: { target: 'sorter-icon' }, 
+            ...getColumnSearchProps('itCodigo'),
+            ellipsis: true,
+        },
     ]
 
     //Mostra todas as opções quando o campo é focado
