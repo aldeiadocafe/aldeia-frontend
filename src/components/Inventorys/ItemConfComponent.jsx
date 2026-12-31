@@ -351,7 +351,8 @@ const ItemConfComponent = () => {
                     _id:            count._id,
                     descricao:      count.item.descricao,
                     dataValidade:   dayjs.utc(count.dataValidade),
-                    quantidade:     count.quantidade
+                    quantidade:     count.quantidade,
+                    itCodigo:       count.item.itCodigo
                 }))
 
                 setDados(dados);
